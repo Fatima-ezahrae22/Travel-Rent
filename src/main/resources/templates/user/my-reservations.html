@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes réservations</title>
+</head>
+<body>
+
+<h2>Mes réservations</h2>
+
+<p th:if="${param.success}" style="color:green;">
+    ✅ Réservation ajoutée avec succès !
+</p>
+
+<table border="1">
+    <tr>
+        <th>Matériel</th>
+        <th>Date début</th>
+        <th>Date fin</th>
+        <th>Date retour</th>
+        <th>Statut</th>
+        <th>Pénalité</th>
+    </tr>
+
+    <tr th:each="r : ${reservations}">
+        <td th:text="${r.materiel.nom}"></td>
+        <td th:text="${r.dateDebut}"></td>
+        <td th:text="${r.dateFin}"></td>
+        <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
+        <td th:text="${r.statut}"></td>
+        <td>
+            <span th:if="${r.penalite != null}"
+                  th:text="${r.penalite.montant} + ' DH'"></span>
+            <span th:if="${r.penalite == null}">-</span>
+        </td>
+    </tr>
+</table>
+
+<br>
+<a th:href="@{/user/home}">Retour home</a>
+<br>
+<a th:href="@{/logout}">Logout</a>
+
+</body>
+</html>

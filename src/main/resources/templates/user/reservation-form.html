@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Réserver</title>
+</head>
+<body>
+
+<h2>Réservation</h2>
+
+<p th:if="${error}" th:text="${error}" style="color:red;"></p>
+
+<h3 th:text="'Matériel : ' + ${materiel.nom}"></h3>
+<p th:text="'Catégorie : ' + ${materiel.categorie}"></p>
+<p th:text="'Prix/jour : ' + ${materiel.prixParJour} + ' DH'"></p>
+
+<form th:action="@{/user/reservations}" method="post">
+
+    <input type="hidden" name="materielId" th:value="${materiel.id}" />
+
+    <label>Date début :</label>
+    <input type="date" name="dateDebut" required />
+
+    <br><br>
+
+    <label>Date fin :</label>
+    <input type="date" name="dateFin" required />
+
+    <br><br>
+
+    <button type="submit">Réserver</button>
+</form>
+
+<br>
+<a th:href="@{/user/reservations/my}">Mes réservations</a>
+<br>
+<a th:href="@{/logout}">Logout</a>
+
+</body>
+</html>

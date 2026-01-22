@@ -1,5 +1,7 @@
 package com.travelrent.trip.repository;
 
-public interface PenaliteRepository {
+import com.travelrent.trip.entity.Penalite;
+import org.springframework.data.jpa.repository.JpaRepository;
 
+public interface PenaliteRepository extends JpaRepository<Penalite, Long> {
 }
