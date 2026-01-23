@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Mes Réservations | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="user-theme">
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h2>📌 Mes Réservations</h2>
+            <p class="text-muted">Suivez vos réservations, paiements et pénalités.</p>
+        </div>
+
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/user/home}">⬅ Retour Home</a>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Message succès réservation -->
+    <div th:if="${param.success}" class="alert alert-success">
+        ✅ Réservation ajoutée avec succès !
+    </div>
+
+    <!-- ✅ Message succès annulation -->
+    <div th:if="${param.cancelSuccess}" class="alert alert-success">
+        ✅ Réservation annulée avec succès !
+    </div>
+
+    <!-- ✅ Liste vide -->
+    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning">
+        ⚠️ Vous n'avez aucune réservation pour le moment.
+    </div>
+
+    <!-- ✅ Table réservations -->
+    <div th:if="${!#lists.isEmpty(reservations)}" class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Matériel</th>
+                <th>Date début</th>
+                <th>Date fin</th>
+                <th>Quantité</th>
+                <th>Prix Total</th>
+                <th>Date retour</th>
+                <th>Statut</th>
+                <th>Pénalité</th>
+                <th>Total à payer</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${reservations}">
+                <td th:text="${r.materiel.nom}"></td>
+                <td th:text="${r.dateDebut}"></td>
+                <td th:text="${r.dateFin}"></td>
+
+                <td>
+                    <span class="badge badge-primary" th:text="${r.quantite}"></span>
+                </td>
+
+                <td>
+                    <b th:text="${r.prixTotal} + ' DH'"></b>
+                </td>
+
+                <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
+
+                <!-- ✅ Statut -->
+                <td>
+                    <span th:if="${r.statut.name() == 'EN_COURS'}" class="badge badge-blue">EN_COURS</span>
+                    <span th:if="${r.statut.name() == 'EN_RETARD'}" class="badge badge-red">EN_RETARD</span>
+                    <span th:if="${r.statut.name() == 'TERMINEE'}" class="badge badge-green">TERMINEE</span>
+                </td>
+
+                <!-- ✅ Pénalité -->
+                <td>
+                    <span th:if="${r.penalite != null}"
+                          class="badge badge-red"
+                          th:text="${r.penalite.montant} + ' DH'"></span>
+
+                    <span th:if="${r.penalite == null}" class="badge badge-green">0 DH</span>
+                </td>
+
+                <!-- ✅ Total à payer -->
+                <td>
+                    <b th:text="${r.prixTotal + (r.penalite != null ? r.penalite.montant : 0)} + ' DH'"></b>
+                </td>
+
+                <!-- ✅ Action -->
+                <td>
+                    <!-- ✅ Annuler si pas encore retournée -->
+                    <form th:if="${r.dateRetour == null}"
+                          th:action="@{'/user/reservations/cancel/' + ${r.id}}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('⚠️ Annuler cette réservation ?');">
+
+                        <button type="submit" class="btn btn-danger">
+                            ❌ Annuler
+                        </button>
+                    </form>
+
+                    <!-- ✅ Déjà finie -->
+                    <span th:if="${r.dateRetour != null}" class="badge badge-green">
+                        ✅ Finie
+                    </span>
+                </td>
+
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

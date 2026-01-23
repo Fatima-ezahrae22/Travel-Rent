@@ -1,10 +1,51 @@
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <title>Signup | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h2 class="auth-title">📝 Inscription</h2>
+        <p class="auth-subtitle">Créez votre compte TravelRent</p>
+
+        <!-- ✅ Error -->
+        <div th:if="${error}" class="alert alert-danger">
+            ❌ <span th:text="${error}"></span>
+        </div>
+
+        <!-- ✅ Form -->
+        <form th:action="@{/signup}" th:object="${user}" method="post" class="auth-form">
+
+            <label for="username">Username</label>
+            <input class="input" id="username" type="text" th:field="*{username}" required>
+
+            <label for="email">Email</label>
+            <input class="input" id="email" type="email" th:field="*{email}" required>
+
+            <label for="password">Password</label>
+            <input class="input" id="password" type="password" th:field="*{password}" required>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">
+                ✅ Créer compte
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Déjà inscrit ?
+            <a th:href="@{/login}">Se connecter</a>
+        </p>
+
+    </div>
+
+</div>
 
 </body>
 </html>

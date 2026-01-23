@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Users | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="admin-theme">
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h2>👥 Gestion des Utilisateurs</h2>
+            <p class="text-muted">Liste des utilisateurs inscrits + suppression.</p>
+        </div>
+
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Message -->
+    <div th:if="${param.deleted}" class="alert alert-success">
+        ✅ Utilisateur supprimé avec succès !
+    </div>
+
+    <div th:if="${#lists.isEmpty(users)}" class="alert alert-warning">
+        ⚠️ Aucun utilisateur trouvé.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(users)}" class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>Email</th>
+                <th>Status</th>
+                <th>Rôles</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="u : ${users}">
+                <td th:text="${u.id}"></td>
+                <td th:text="${u.username}"></td>
+                <td th:text="${u.email}"></td>
+
+                <td>
+                    <span th:if="${u.enabled}" class="badge badge-green">✅ Active</span>
+                    <span th:if="${!u.enabled}" class="badge badge-red">❌ Disabled</span>
+                </td>
+
+                <td>
+                    <span th:each="r : ${u.roles}"
+                          class="badge badge-primary"
+                          th:text="${r.name}">
+                    </span>
+                </td>
+
+                <td>
+                    <span th:if="${u.username == 'admin'}" class="badge badge-blue">
+                        🔒 Admin
+                    </span>
+
+                    <a th:if="${u.username != 'admin'}"
+                       class="btn btn-danger"
+                       th:href="@{'/admin/users/delete/' + ${u.id}}"
+                       onclick="return confirm('⚠️ Supprimer cet utilisateur ?');">
+                        🗑 Supprimer
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+    <p class="text-muted" style="margin-top:15px;">
+        TravelRent © 2026 — Admin Panel
+    </p>
+
+</div>
+
+</body>
+</html>

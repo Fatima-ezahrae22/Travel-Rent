@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin - Matériels | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="admin-theme">
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h2>📦 Gestion des Matériels</h2>
+            <p class="text-muted">Ajouter, modifier, supprimer et rechercher des matériels.</p>
+        </div>
+
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
+            <a class="btn btn-primary" th:href="@{/admin/materiels/new}">+ Ajouter Matériel</a>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Search -->
+    <form class="search-bar" th:action="@{/admin/materiels}" method="get">
+        <input class="input"
+               type="text"
+               name="keyword"
+               placeholder="🔎 Rechercher par nom ou catégorie..."
+               th:value="${keyword}">
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+        <a class="btn btn-secondary" th:href="@{/admin/materiels}">Réinitialiser</a>
+    </form>
+
+    <div th:if="${#lists.isEmpty(materiels)}" class="alert alert-warning">
+        ⚠️ Aucun matériel trouvé.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(materiels)}" class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>État</th>
+                <th>Stock</th>
+                <th>Prix/Jour</th>
+                <th>Actions</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="m : ${materiels}">
+                <td th:text="${m.id}"></td>
+                <td th:text="${m.nom}"></td>
+
+                <td>
+                    <span class="badge badge-blue" th:text="${m.categorie}"></span>
+                </td>
+
+                <td>
+                    <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge badge-green">DISPONIBLE</span>
+                    <span th:if="${m.etat.name() != 'DISPONIBLE'}" class="badge badge-red" th:text="${m.etat}"></span>
+                </td>
+
+                <td>
+                    <span class="badge badge-primary" th:text="${m.stock}"></span>
+                </td>
+
+                <td th:text="${m.prixParJour} + ' DH'"></td>
+
+                <td>
+                    <a class="btn btn-secondary"
+                       th:href="@{'/admin/materiels/edit/' + ${m.id}}">
+                        ✏ Modifier
+                    </a>
+
+                    <a class="btn btn-danger"
+                       th:href="@{'/admin/materiels/delete/' + ${m.id}}"
+                       onclick="return confirm('⚠️ Supprimer ce matériel ?');">
+                        🗑 Supprimer
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

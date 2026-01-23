@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Matériels | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+
+<body class="user-theme">
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h2>🛍️ Matériels Disponibles</h2>
+            <p class="text-muted">Recherchez un matériel et réservez facilement.</p>
+        </div>
+
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/user/home}">⬅ Retour Home</a>
+            <a class="btn btn-secondary" th:href="@{/user/reservations/my}">📌 Mes réservations</a>
+
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Search + Filter -->
+    <form class="search-bar" th:action="@{/user/materiels}" method="get">
+        <input class="input"
+               type="text"
+               name="keyword"
+               placeholder="🔎 Rechercher un matériel par nom..."
+               th:value="${keyword}">
+
+        <select class="input" name="categorie">
+            <option value="">📂 Toutes les catégories</option>
+
+            <option th:each="c : ${categories}"
+                    th:value="${c.name()}"
+                    th:text="${c.name()}"
+                    th:selected="${categorie != null and categorie == c.name()}">
+            </option>
+        </select>
+
+        <button type="submit" class="btn btn-primary">Rechercher</button>
+        <a class="btn btn-secondary" th:href="@{/user/materiels}">Réinitialiser</a>
+    </form>
+
+    <!-- ✅ Résultat vide -->
+    <div th:if="${#lists.isEmpty(materiels)}" class="alert alert-warning">
+        ⚠️ Aucun matériel trouvé.
+    </div>
+
+    <!-- ✅ Table matériels -->
+    <div th:if="${!#lists.isEmpty(materiels)}" class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>Nom</th>
+                <th>Catégorie</th>
+                <th>Description</th>
+                <th>Prix/Jour</th>
+                <th>Stock</th>
+                <th>État</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="m : ${materiels}">
+                <td th:text="${m.nom}"></td>
+
+                <td>
+                    <span class="badge badge-blue" th:text="${m.categorie}"></span>
+                </td>
+
+                <td th:text="${m.description != null && !m.description.isBlank() ? m.description : '-'}"></td>
+
+                <td th:text="${m.prixParJour} + ' DH'"></td>
+
+                <td>
+                    <span class="badge badge-primary" th:text="${m.stock}"></span>
+                </td>
+
+                <td>
+                    <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge badge-green">DISPONIBLE</span>
+                    <span th:if="${m.etat.name() != 'DISPONIBLE'}"
+                          class="badge badge-red"
+                          th:text="${m.etat}">
+                    </span>
+                </td>
+
+                <td>
+                    <span th:if="${m.stock <= 0 || m.etat.name() != 'DISPONIBLE'}" class="badge badge-red">
+                        ❌ Indisponible
+                    </span>
+
+                    <a th:if="${m.stock > 0 && m.etat.name() == 'DISPONIBLE'}"
+                       class="btn btn-primary"
+                       th:href="@{'/user/reservations/new/' + ${m.id}}">
+                        ✅ Réserver
+                    </a>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+</body>
+</html>

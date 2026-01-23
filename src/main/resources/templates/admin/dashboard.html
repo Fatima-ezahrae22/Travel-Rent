@@ -1,10 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <title>Admin Dashboard | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="admin-theme">
+
+<div class="container">
+
+    <div class="page-header">
+        <div>
+            <h2>✅ Admin Dashboard</h2>
+            <p class="text-muted">Gérez les matériels, utilisateurs et réservations.</p>
+        </div>
+
+        <div class="page-actions">
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ✅ Stats -->
+    <div class="cards">
+
+        <div class="card">
+            <h3>👥 Utilisateurs</h3>
+            <p class="text-muted">Total inscrits</p>
+            <h2 th:text="${nbUsers}">0</h2>
+            <a class="btn btn-primary" th:href="@{/admin/users}">Voir users</a>
+        </div>
+
+        <div class="card">
+            <h3>📦 Matériels</h3>
+            <p class="text-muted">Matériels disponibles</p>
+            <h2 th:text="${nbMateriels}">0</h2>
+            <a class="btn btn-primary" th:href="@{/admin/materiels}">Voir matériels</a>
+        </div>
+
+        <div class="card">
+            <h3>📅 Réservations</h3>
+            <p class="text-muted">Toutes les réservations</p>
+            <h2 th:text="${nbReservations}">0</h2>
+            <a class="btn btn-primary" th:href="@{/admin/reservations}">Voir réservations</a>
+        </div>
+
+    </div>
+
+</div>
 
 </body>
 </html>
