@@ -1,52 +1,118 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Admin - Réservations</title>
+    <title>Admin - Réservations | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
 
-<h2>Réservations (Admin)</h2>
+<body class="admin-theme">
 
-<table border="1">
-    <tr>
-        <th>User</th>
-        <th>Matériel</th>
-        <th>Date début</th>
-        <th>Date fin</th>
-        <th>Date retour</th>
-        <th>Statut</th>
-        <th>Pénalité</th>
-        <th>Action</th>
-    </tr>
+<div class="container">
 
-    <tr th:each="r : ${reservations}">
-        <td th:text="${r.user.username}"></td>
-        <td th:text="${r.materiel.nom}"></td>
-        <td th:text="${r.dateDebut}"></td>
-        <td th:text="${r.dateFin}"></td>
-        <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
-        <td th:text="${r.statut}"></td>
+    <div class="page-header">
+        <div>
+            <h2>📅 Liste des Réservations</h2>
+            <p class="text-muted">Suivre les réservations, retours, pénalités et paiement.</p>
+        </div>
 
-        <td>
-            <span th:if="${r.penalite != null}"
-                  th:text="${r.penalite.montant} + ' DH'"></span>
-            <span th:if="${r.penalite == null}">-</span>
-        </td>
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
 
-        <td>
-            <form th:if="${r.dateRetour == null}" th:action="@{'/admin/reservations/return/' + ${r.id}}" method="post">
-                <button type="submit">Retour aujourd’hui</button>
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
             </form>
+        </div>
+    </div>
 
-            <span th:if="${r.dateRetour != null}">✅ Rendu</span>
-        </td>
-    </tr>
-</table>
+    <!-- ✅ Message -->
+    <div th:if="${param.retourSuccess}" class="alert alert-success">
+        ✅ Retour enregistré avec succès !
+    </div>
 
-<br>
-<a th:href="@{/admin/dashboard}">Dashboard</a>
-<br>
-<a th:href="@{/logout}">Logout</a>
+    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning">
+        ⚠️ Aucune réservation trouvée.
+    </div>
+
+    <div th:if="${!#lists.isEmpty(reservations)}" class="table-wrap">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>User</th>
+                <th>Matériel</th>
+                <th>Quantité</th>
+                <th>Date Début</th>
+                <th>Date Fin</th>
+                <th>Date Retour</th>
+                <th>Statut</th>
+                <th>Prix Total</th>
+                <th>Pénalité</th>
+                <th>Total à payer</th>
+                <th>Action</th>
+            </tr>
+            </thead>
+
+            <tbody>
+            <tr th:each="r : ${reservations}">
+                <td th:text="${r.id}"></td>
+                <td th:text="${r.user.username}"></td>
+                <td th:text="${r.materiel.nom}"></td>
+                <td>
+                    <span class="badge badge-primary" th:text="${r.quantite}"></span>
+                </td>
+                <td th:text="${r.dateDebut}"></td>
+                <td th:text="${r.dateFin}"></td>
+                <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
+
+                <!-- ✅ Statut -->
+                <td>
+                    <span th:if="${r.statut.name() == 'EN_COURS'}" class="badge badge-blue">EN_COURS</span>
+                    <span th:if="${r.statut.name() == 'EN_RETARD'}" class="badge badge-red">EN_RETARD</span>
+                    <span th:if="${r.statut.name() == 'TERMINEE'}" class="badge badge-green">TERMINEE</span>
+                </td>
+
+                <!-- ✅ Prix total -->
+                <td>
+                    <b th:text="${r.prixTotal} + ' DH'"></b>
+                </td>
+
+                <!-- ✅ Pénalité -->
+                <td>
+                    <span th:if="${r.penalite != null}"
+                          class="badge badge-red"
+                          th:text="${r.penalite.montant} + ' DH'"></span>
+
+                    <span th:if="${r.penalite == null}" class="badge badge-green">0 DH</span>
+                </td>
+
+                <!-- ✅ Total à payer -->
+                <td>
+                    <b th:text="${r.prixTotal + (r.penalite != null ? r.penalite.montant : 0)} + ' DH'"></b>
+                </td>
+
+                <!-- ✅ Action Retour -->
+                <td>
+                    <span th:if="${r.dateRetour != null}" class="badge badge-green">✅ Retourné</span>
+
+                    <form th:if="${r.dateRetour == null}"
+                          th:action="@{'/admin/reservations/return/' + ${r.id}}"
+                          method="post"
+                          style="display:inline;"
+                          onsubmit="return confirm('Confirmer le retour du matériel ?');">
+                        <button type="submit" class="btn btn-success">
+                            📌 Retour aujourd’hui
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+
+        </table>
+    </div>
+
+</div>
 
 </body>
 </html>

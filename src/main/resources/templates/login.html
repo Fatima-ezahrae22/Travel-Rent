@@ -1,10 +1,56 @@
 <!DOCTYPE html>
-<html>
+<html xmlns:th="http://www.thymeleaf.org">
 <head>
-<meta charset="UTF-8">
-<title>Insert title here</title>
+    <title>Login | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
+
+<body class="auth-page">
+
+<div class="auth-container">
+
+    <div class="auth-card">
+
+        <h2 class="auth-title">🔐 Connexion</h2>
+        <p class="auth-subtitle">Bienvenue sur TravelRent</p>
+
+        <!-- ✅ Alerts -->
+        <div th:if="${param.error}" class="alert alert-danger">
+            ❌ Login ou mot de passe incorrect !
+        </div>
+
+        <div th:if="${param.logout}" class="alert alert-success">
+            ✅ Déconnexion réussie.
+        </div>
+
+        <div th:if="${param.signupSuccess}" class="alert alert-success">
+            ✅ Compte créé avec succès ! Connectez-vous maintenant.
+        </div>
+
+        <!-- ✅ Form -->
+        <form th:action="@{/login}" method="post" class="auth-form">
+
+            <label for="username">Username</label>
+            <input class="input" id="username" type="text" name="username" required>
+
+            <label for="password">Password</label>
+            <input class="input" id="password" type="password" name="password" required>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">
+                ✅ Login
+            </button>
+        </form>
+
+        <p class="auth-footer">
+            Pas encore de compte ?
+            <a th:href="@{/signup}">Créer un compte</a>
+        </p>
+
+    </div>
+
+</div>
 
 </body>
 </html>

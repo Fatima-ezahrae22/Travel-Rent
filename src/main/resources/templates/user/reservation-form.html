@@ -1,39 +1,149 @@
 <!DOCTYPE html>
 <html xmlns:th="http://www.thymeleaf.org">
 <head>
-    <title>Réserver</title>
+    <title>Réserver | TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
-<body>
 
-<h2>Réservation</h2>
+<body class="user-theme">
 
-<p th:if="${error}" th:text="${error}" style="color:red;"></p>
+<div class="container">
 
-<h3 th:text="'Matériel : ' + ${materiel.nom}"></h3>
-<p th:text="'Catégorie : ' + ${materiel.categorie}"></p>
-<p th:text="'Prix/jour : ' + ${materiel.prixParJour} + ' DH'"></p>
+    <div class="page-header">
+        <div>
+            <h2>✅ Réservation</h2>
+            <p class="text-muted">Complétez les informations pour réserver.</p>
+        </div>
 
-<form th:action="@{/user/reservations}" method="post">
+        <div class="page-actions">
+            <a class="btn btn-secondary" th:href="@{/user/materiels}">⬅ Retour matériels</a>
 
-    <input type="hidden" name="materielId" th:value="${materiel.id}" />
+            <form th:action="@{/logout}" method="post" style="display:inline;">
+                <button type="submit" class="btn btn-danger">🚪 Logout</button>
+            </form>
+        </div>
+    </div>
 
-    <label>Date début :</label>
-    <input type="date" name="dateDebut" required />
+    <!-- ✅ Erreur -->
+    <div th:if="${error}" class="alert alert-danger">
+        ❌ <span th:text="${error}"></span>
+    </div>
 
-    <br><br>
+    <!-- ✅ Carte Matériel -->
+    <div class="card">
+        <h3 th:text="${materiel.nom}"></h3>
 
-    <label>Date fin :</label>
-    <input type="date" name="dateFin" required />
+        <p>
+            Catégorie :
+            <span class="badge badge-blue" th:text="${materiel.categorie}"></span>
+        </p>
 
-    <br><br>
+        <p th:if="${materiel.description != null && !materiel.description.isBlank()}"
+           th:text="${materiel.description}">
+        </p>
 
-    <button type="submit">Réserver</button>
-</form>
+        <p>
+            Prix / jour :
+            <b th:text="${materiel.prixParJour} + ' DH'"></b>
+        </p>
 
-<br>
-<a th:href="@{/user/reservations/my}">Mes réservations</a>
-<br>
-<a th:href="@{/logout}">Logout</a>
+        <p>
+            Stock disponible :
+            <b th:text="${materiel.stock}"></b>
+        </p>
+    </div>
+
+    <!-- ✅ Formulaire -->
+    <div class="card">
+        <form th:action="@{/user/reservations}" method="post">
+
+            <input type="hidden" name="materielId" th:value="${materiel.id}" />
+
+            <label for="quantite">Quantité :</label>
+            <input class="input"
+                   id="quantite"
+                   type="number"
+                   name="quantite"
+                   min="1"
+                   th:attr="max=${materiel.stock}"
+                   required />
+
+            <label for="dateDebut">Date début :</label>
+            <input class="input"
+                   id="dateDebut"
+                   type="date"
+                   name="dateDebut"
+                   required />
+
+            <label for="dateFin">Date fin :</label>
+            <input class="input"
+                   id="dateFin"
+                   type="date"
+                   name="dateFin"
+                   required />
+
+            <div class="alert alert-info" style="margin-top:14px;">
+                💰 Prix total estimé :
+                <b id="prixTotal">0 DH</b>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">
+                ✅ Confirmer la réservation
+            </button>
+
+        </form>
+    </div>
+
+</div>
+
+<!-- ✅ IMPORTANT: th:inline="javascript" -->
+<script th:inline="javascript">
+    const dateDebut = document.getElementById("dateDebut");
+    const dateFin = document.getElementById("dateFin");
+    const quantite = document.getElementById("quantite");
+    const prixTotalSpan = document.getElementById("prixTotal");
+
+    // ✅ Thymeleaf will inject this value correctly
+    const prixParJour = [[${materiel.prixParJour}]];
+
+    // ✅ Prevent past dates
+    const today = new Date().toISOString().split("T")[0];
+    dateDebut.setAttribute("min", today);
+    dateFin.setAttribute("min", today);
+
+    function calculerPrix() {
+        if (!dateDebut.value || !dateFin.value) {
+            prixTotalSpan.textContent = "0 DH";
+            return;
+        }
+
+        const d1 = new Date(dateDebut.value);
+        const d2 = new Date(dateFin.value);
+        const q = parseInt(quantite.value || "0");
+
+        if (q <= 0) {
+            prixTotalSpan.textContent = "0 DH";
+            return;
+        }
+
+        const diffTime = d2.getTime() - d1.getTime();
+        const nbJours = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
+
+        if (nbJours <= 0) {
+            prixTotalSpan.textContent = "0 DH";
+            return;
+        }
+
+        const total = nbJours * prixParJour * q;
+        prixTotalSpan.textContent = total.toFixed(2) + " DH";
+    }
+
+    dateDebut.addEventListener("change", calculerPrix);
+    dateFin.addEventListener("change", calculerPrix);
+    quantite.addEventListener("input", calculerPrix);
+</script>
 
 </body>
 </html>

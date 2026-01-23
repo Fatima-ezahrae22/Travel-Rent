@@ -1,6 +1,7 @@
 package com.travelrent.trip.controller;
 
 import com.travelrent.trip.entity.Materiel;
+import com.travelrent.trip.enums.CategorieMateriel;
 import com.travelrent.trip.repository.MaterielRepository;
 import com.travelrent.trip.service.ReservationService;
 import org.springframework.security.core.Authentication;
@@ -23,12 +24,38 @@ public class UserController {
         this.reservationService = reservationService;
     }
 
+    // ===================== HOME USER =====================
     @GetMapping("/home")
-    public String home() {
+    public String home(Authentication authentication, Model model) {
+        model.addAttribute("username", authentication.getName());
         return "user/home";
     }
 
-    // ✅ Form réservation
+    // ===================== LISTE MATERIELS + SEARCH + FILTER =====================
+    @GetMapping("/materiels")
+    public String materiels(@RequestParam(required = false) String keyword,
+                            @RequestParam(required = false) String categorie,
+                            Model model) {
+
+        CategorieMateriel catEnum = null;
+
+        try {
+            if (categorie != null && !categorie.isBlank()) {
+                catEnum = CategorieMateriel.valueOf(categorie);
+            }
+        } catch (Exception e) {
+            catEnum = null;
+        }
+
+        model.addAttribute("materiels", materielRepository.search(keyword, catEnum));
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("categorie", categorie);
+        model.addAttribute("categories", CategorieMateriel.values());
+
+        return "user/materiels";
+    }
+
+    // ===================== FORM RESERVATION =====================
     @GetMapping("/reservations/new/{materielId}")
     public String reservationForm(@PathVariable Long materielId, Model model) {
 
@@ -39,35 +66,56 @@ public class UserController {
         return "user/reservation-form";
     }
 
-    // ✅ Créer réservation
+    // ===================== CREER RESERVATION =====================
     @PostMapping("/reservations")
     public String creerReservation(Authentication authentication,
-                                  @RequestParam Long materielId,
-                                  @RequestParam String dateDebut,
-                                  @RequestParam String dateFin,
-                                  Model model) {
+                                   @RequestParam Long materielId,
+                                   @RequestParam String dateDebut,
+                                   @RequestParam String dateFin,
+                                   @RequestParam int quantite,
+                                   Model model) {
         try {
             String username = authentication.getName();
-            reservationService.creerReservation(username, materielId,
+
+            reservationService.creerReservation(
+                    username,
+                    materielId,
                     LocalDate.parse(dateDebut),
-                    LocalDate.parse(dateFin));
+                    LocalDate.parse(dateFin),
+                    quantite
+            );
 
             return "redirect:/user/reservations/my?success";
 
         } catch (Exception e) {
             model.addAttribute("error", e.getMessage());
+
             Materiel materiel = materielRepository.findById(materielId)
                     .orElseThrow(() -> new RuntimeException("Matériel introuvable"));
+
             model.addAttribute("materiel", materiel);
             return "user/reservation-form";
         }
     }
 
-    // ✅ Mes réservations
+    // ===================== MES RESERVATIONS =====================
     @GetMapping("/reservations/my")
     public String mesReservations(Authentication authentication, Model model) {
+
         String username = authentication.getName();
         model.addAttribute("reservations", reservationService.mesReservations(username));
+
         return "user/my-reservations";
+    }
+
+    // ===================== ANNULER RESERVATION =====================
+    @PostMapping("/reservations/cancel/{id}")
+    public String cancelReservation(@PathVariable Long id,
+                                    Authentication authentication) {
+
+        String username = authentication.getName();
+        reservationService.annulerReservation(id, username);
+
+        return "redirect:/user/reservations/my?cancelSuccess";
     }
 }

@@ -1,7 +1,7 @@
 package com.travelrent.trip.entity;
 
 import com.travelrent.trip.enums.StatutReservation;
-import com.travelrent.trip.security.User;
+
 import jakarta.persistence.*;
 
 import java.time.LocalDate;
@@ -13,6 +13,11 @@ public class Reservation {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+    @Column(nullable = false)
+    private int quantite;
+
+    @Column(nullable = false)
+    private double prixTotal;
 
     @Column(nullable = false)
     private LocalDate dateDebut;
@@ -45,6 +50,13 @@ public class Reservation {
     // Getters & Setters
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
+    
+    public int getQuantite() { return quantite; }
+    public void setQuantite(int quantite) { this.quantite = quantite; }
+
+    public double getPrixTotal() { return prixTotal; }
+    public void setPrixTotal(double prixTotal) { this.prixTotal = prixTotal; }
+
 
     public LocalDate getDateDebut() { return dateDebut; }
     public void setDateDebut(LocalDate dateDebut) { this.dateDebut = dateDebut; }

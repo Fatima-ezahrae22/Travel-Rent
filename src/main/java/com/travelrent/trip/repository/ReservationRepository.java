@@ -1,7 +1,8 @@
 package com.travelrent.trip.repository;
 
 import com.travelrent.trip.entity.Reservation;
-import com.travelrent.trip.security.User;
+import com.travelrent.trip.entity.User;
+
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;

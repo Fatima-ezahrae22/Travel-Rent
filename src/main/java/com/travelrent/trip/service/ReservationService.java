@@ -3,13 +3,14 @@ package com.travelrent.trip.service;
 import com.travelrent.trip.entity.Materiel;
 import com.travelrent.trip.entity.Penalite;
 import com.travelrent.trip.entity.Reservation;
+import com.travelrent.trip.entity.User;
 import com.travelrent.trip.enums.StatutReservation;
 import com.travelrent.trip.exception.ResourceNotFoundException;
 import com.travelrent.trip.repository.MaterielRepository;
 import com.travelrent.trip.repository.PenaliteRepository;
 import com.travelrent.trip.repository.ReservationRepository;
 import com.travelrent.trip.repository.UserRepository;
-import com.travelrent.trip.security.User;
+
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -40,41 +41,68 @@ public class ReservationService {
     }
 
     // ✅ Créer réservation USER
-    public Reservation creerReservation(String username, Long materielId, LocalDate dateDebut, LocalDate dateFin) {
+    public Reservation creerReservation(String username, Long materielId,
+            LocalDate dateDebut, LocalDate dateFin,
+            int quantite) {
 
-        if (dateDebut == null || dateFin == null) {
-            throw new IllegalArgumentException("Les dates sont obligatoires.");
-        }
+if (dateDebut == null || dateFin == null) {
+throw new IllegalArgumentException("Les dates sont obligatoires.");
+}
 
-        if (dateDebut.isAfter(dateFin)) {
-            throw new IllegalArgumentException("dateDebut doit être avant ou égale à dateFin.");
-        }
+if (dateDebut.isAfter(dateFin)) {
+throw new IllegalArgumentException("dateDebut doit être avant ou égale à dateFin.");
+}
 
-        User user = userRepository.findByUsername(username)
-                .orElseThrow(() -> new ResourceNotFoundException("User introuvable : " + username));
+if (dateDebut.isBefore(LocalDate.now())) {
+throw new IllegalArgumentException("dateDebut doit être aujourd’hui ou une date future.");
+}
 
-        Materiel materiel = materielRepository.findById(materielId)
-                .orElseThrow(() -> new ResourceNotFoundException("Matériel introuvable id=" + materielId));
+if (quantite <= 0) {
+throw new IllegalArgumentException("Quantité invalide !");
+}
 
-        if (!estDisponible(materielId, dateDebut, dateFin)) {
-            throw new IllegalArgumentException("❌ Ce matériel est déjà réservé sur cette période !");
-        }
+User user = userRepository.findByUsername(username)
+.orElseThrow(() -> new ResourceNotFoundException("User introuvable : " + username));
 
-        Reservation reservation = new Reservation();
-        reservation.setUser(user);
-        reservation.setMateriel(materiel);
-        reservation.setDateDebut(dateDebut);
-        reservation.setDateFin(dateFin);
-        reservation.setStatut(StatutReservation.EN_COURS);
+Materiel materiel = materielRepository.findById(materielId)
+.orElseThrow(() -> new ResourceNotFoundException("Matériel introuvable id=" + materielId));
 
-        return reservationRepository.save(reservation);
-    }
+if (!estDisponible(materielId, dateDebut, dateFin)) {
+throw new IllegalArgumentException("❌ Ce matériel est déjà réservé sur cette période !");
+}
+
+if (quantite > materiel.getStock()) {
+throw new IllegalArgumentException("❌ Stock insuffisant. Stock disponible: " + materiel.getStock());
+}
+
+long nbJours = ChronoUnit.DAYS.between(dateDebut, dateFin) + 1; // inclusif
+
+double prixTotal = nbJours * materiel.getPrixParJour() * quantite;
+
+
+Reservation reservation = new Reservation();
+reservation.setUser(user);
+reservation.setMateriel(materiel);
+reservation.setDateDebut(dateDebut);
+reservation.setDateFin(dateFin);
+reservation.setQuantite(quantite);
+reservation.setPrixTotal(prixTotal);
+reservation.setStatut(StatutReservation.EN_COURS);
+
+return reservationRepository.save(reservation);
+}
+
 
     // ✅ Admin: Retour matériel + pénalité
     public Reservation retourMateriel(Long reservationId, LocalDate dateRetour) {
 
         Reservation reservation = reservationRepository.findById(reservationId)
                 .orElseThrow(() -> new ResourceNotFoundException("Reservation introuvable id=" + reservationId));
+
+        // ✅ empêcher double retour
+        if (reservation.getDateRetour() != null) {
+            throw new IllegalArgumentException("Ce matériel est déjà retourné !");
+        }
 
         if (dateRetour == null) {
             dateRetour = LocalDate.now();
@@ -120,4 +148,27 @@ public class ReservationService {
     public List<Reservation> toutesReservations() {
         return reservationRepository.findAll();
     }
+    public void annulerReservation(Long reservationId, String username) {
+
+        Reservation reservation = reservationRepository.findById(reservationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Reservation introuvable id=" + reservationId));
+
+        // ✅ sécurité : user peut annuler seulement ses réservations
+        if (!reservation.getUser().getUsername().equals(username)) {
+            throw new IllegalArgumentException("❌ Vous ne pouvez pas annuler cette réservation !");
+        }
+
+        // ✅ si déjà retourné => annulation impossible
+        if (reservation.getDateRetour() != null) {
+            throw new IllegalArgumentException("❌ Impossible d'annuler : matériel déjà retourné !");
+        }
+
+        // ✅ Option : empêcher annulation si déjà terminé
+        if (reservation.getStatut() == StatutReservation.TERMINEE) {
+            throw new IllegalArgumentException("❌ Impossible d'annuler : réservation terminée !");
+        }
+
+        reservationRepository.delete(reservation);
+    }
+
 }
