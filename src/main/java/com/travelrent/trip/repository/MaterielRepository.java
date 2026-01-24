@@ -12,7 +12,9 @@ public interface MaterielRepository extends JpaRepository<Materiel, Long> {
 
     @Query("""
         SELECT m FROM Materiel m
-        WHERE (:keyword IS NULL OR LOWER(m.nom) LIKE LOWER(CONCAT('%', :keyword, '%')))
+        WHERE (:keyword IS NULL OR 
+               LOWER(m.nom) LIKE LOWER(CONCAT('%', :keyword, '%')) OR
+               LOWER(m.description) LIKE LOWER(CONCAT('%', :keyword, '%')))
           AND (:categorie IS NULL OR m.categorie = :categorie)
     """)
     List<Materiel> search(@Param("keyword") String keyword,

@@ -5,6 +5,7 @@ import com.travelrent.trip.repository.UserRepository;
 import com.travelrent.trip.service.MaterielService;
 import com.travelrent.trip.service.ReservationService;
 import com.travelrent.trip.enums.CategorieMateriel;
+import com.travelrent.trip.service.UserService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -18,13 +19,17 @@ public class AdminController {
     private final MaterielService materielService;
     private final ReservationService reservationService;
     private final UserRepository userRepository;
+    private final UserService userService;
+
 
     public AdminController(MaterielService materielService,
                            ReservationService reservationService,
-                           UserRepository userRepository) {
+                           UserRepository userRepository,
+                           UserService userService) {
         this.materielService = materielService;
         this.reservationService = reservationService;
         this.userRepository = userRepository;
+        this.userService = userService;
     }
 
     @GetMapping("/dashboard")
@@ -94,18 +99,24 @@ public class AdminController {
         model.addAttribute("users", userRepository.findAll());
         return "admin/users";
     }
+    
     @GetMapping("/users/delete/{id}")
     public String deleteUser(@PathVariable Long id) {
 
-        var user = userRepository.findById(id).orElse(null);
+        try {
+            userService.deleteUser(id);
+            return "redirect:/admin/users?deleted=true";
 
-        if (user != null && user.getUsername().equals("admin")) {
-            return "redirect:/admin/users?error=admin";
+        } catch (IllegalArgumentException e) {
+            
+            return "redirect:/admin/users?error=" + e.getMessage();
+
+        } catch (Exception e) {
+            return "redirect:/admin/users?error=server";
         }
-
-        userRepository.deleteById(id);
-        return "redirect:/admin/users?deleted";
     }
+
+
 
 
 }
