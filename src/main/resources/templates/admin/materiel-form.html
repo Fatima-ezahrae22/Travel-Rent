@@ -47,6 +47,22 @@
             <label for="description">Description :</label>
             <input class="input" id="description" type="text" th:field="*{description}" />
 
+<div class="form-group">
+    <label>Image (URL ou chemin)</label>
+    <input type="text"
+           class="input"
+           th:field="*{imageUrl}"
+           placeholder="/images/velo.jpg ou https://...">
+</div>
+
+<!-- ✅ Preview image -->
+<div class="form-group" style="margin-top:10px;">
+    <img th:if="${materiel.imageUrl != null and !#strings.isEmpty(materiel.imageUrl)}"
+         th:src="${materiel.imageUrl}"
+         alt="preview"
+         style="width:220px; height:140px; object-fit:cover; border-radius:12px; border:1px solid #ddd;">
+</div>
+
             <label for="stock">Stock :</label>
             <input class="input" id="stock" type="number" min="0" th:field="*{stock}" required />
 

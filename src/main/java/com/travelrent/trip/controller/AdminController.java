@@ -75,9 +75,20 @@ public class AdminController {
 
     @GetMapping("/materiels/delete/{id}")
     public String deleteMateriel(@PathVariable Long id) {
-        materielService.delete(id);
-        return "redirect:/admin/materiels";
+
+        try {
+            materielService.delete(id);
+            return "redirect:/admin/materiels?deleted=true";
+
+        } catch (IllegalArgumentException e) {
+            // ✅ exemple : "reservations"
+            return "redirect:/admin/materiels?error=" + e.getMessage();
+
+        } catch (Exception e) {
+            return "redirect:/admin/materiels?error=server";
+        }
     }
+
 
     // Admin liste réservations
     @GetMapping("/reservations")
