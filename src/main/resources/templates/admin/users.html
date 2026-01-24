@@ -30,6 +30,26 @@
     <div th:if="${param.deleted}" class="alert alert-success">
         ✅ Utilisateur supprimé avec succès !
     </div>
+    
+  <div th:if="${param.error}" class="alert alert-danger">
+
+    <span th:if="${param.error.contains('admin')}">
+        ❌ Impossible de supprimer le compte admin.
+    </span>
+
+    <span th:if="${param.error.contains('reservations')}">
+        ❌ Suppression impossible : cet utilisateur possède des réservations.
+    </span>
+
+    <span th:if="${param.error.contains('server')}">
+        ❌ Erreur serveur. Réessaie.
+    </span>
+
+</div>
+
+
+    
+    
 
     <div th:if="${#lists.isEmpty(users)}" class="alert alert-warning">
         ⚠️ Aucun utilisateur trouvé.

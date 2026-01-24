@@ -1,8 +1,9 @@
+
 package com.travelrent.trip.repository;
 
 import com.travelrent.trip.entity.Reservation;
 import com.travelrent.trip.entity.User;
-
+import com.travelrent.trip.enums.StatutReservation;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -12,18 +13,24 @@ import java.util.List;
 
 public interface ReservationRepository extends JpaRepository<Reservation, Long> {
 
-    // ✅ Vérifier conflit réservation (overlap)
+    /**
+     *  somme des quantités réservées sur une période (pour un matériel)
+     * On ne compte que les réservations EN_COURS et EN_RETARD
+     */
     @Query("""
-            SELECT COUNT(r) > 0
-            FROM Reservation r
-            WHERE r.materiel.id = :materielId
-              AND r.dateDebut <= :dateFin
-              AND r.dateFin >= :dateDebut
-        """)
-    boolean existsReservationOverlap(@Param("materielId") Long materielId,
-                                     @Param("dateDebut") LocalDate dateDebut,
-                                     @Param("dateFin") LocalDate dateFin);
+        SELECT COALESCE(SUM(r.quantite), 0)
+        FROM Reservation r
+        WHERE r.materiel.id = :materielId
+          AND r.dateDebut <= :dateFin
+          AND r.dateFin >= :dateDebut
+          AND r.statut IN :statuts
+    """)
+    int sumQuantiteReserveeSurPeriode(@Param("materielId") Long materielId,
+                                      @Param("dateDebut") LocalDate dateDebut,
+                                      @Param("dateFin") LocalDate dateFin,
+                                      @Param("statuts") List<StatutReservation> statuts);
 
-    // ✅ Liste réservations d'un user
+    // Liste réservations d'un user
     List<Reservation> findByUser(User user);
+    boolean existsByUser(User user); 
 }

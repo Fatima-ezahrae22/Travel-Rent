@@ -43,7 +43,7 @@ public class DataInitializer implements CommandLineRunner {
 
             userRepository.save(admin);
 
-            System.out.println("✅ Admin créé : admin / admin123");
+            System.out.println(" Admin créé : admin / admin123");
         }
     }
 }
