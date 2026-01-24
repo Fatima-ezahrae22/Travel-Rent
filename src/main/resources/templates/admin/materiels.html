@@ -16,6 +16,7 @@
             <h2>📦 Gestion des Matériels</h2>
             <p class="text-muted">Ajouter, modifier, supprimer et rechercher des matériels.</p>
         </div>
+        
 
         <div class="page-actions">
             <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
@@ -26,6 +27,22 @@
             </form>
         </div>
     </div>
+    <div th:if="${param.deleted}" class="alert alert-success">
+     Matériel supprimé avec succès !
+</div>
+
+<div th:if="${param.error}" class="alert alert-danger">
+
+    <span th:if="${param.error.contains('reservations')}">
+        ❌ Suppression impossible : ce matériel possède des réservations.
+    </span>
+
+    <span th:if="${param.error.contains('server')}">
+        ❌ Erreur serveur. Réessaie.
+    </span>
+
+</div>
+    
 
     <!-- ✅ Search -->
     <form class="search-bar" th:action="@{/admin/materiels}" method="get">
@@ -48,11 +65,14 @@
             <tr>
                 <th>ID</th>
                 <th>Nom</th>
+                <th>Image</th>
                 <th>Catégorie</th>
                 <th>État</th>
                 <th>Stock</th>
                 <th>Prix/Jour</th>
                 <th>Actions</th>
+                
+                
             </tr>
             </thead>
 
@@ -60,10 +80,16 @@
             <tr th:each="m : ${materiels}">
                 <td th:text="${m.id}"></td>
                 <td th:text="${m.nom}"></td>
+                <td>
+    <img th:src="${m.imageUrl != null ? m.imageUrl : '/images/default.png'}"
+         style="width:70px;height:45px;object-fit:cover;border-radius:8px;">
+</td>
+                
 
                 <td>
                     <span class="badge badge-blue" th:text="${m.categorie}"></span>
                 </td>
+                
 
                 <td>
                     <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge badge-green">DISPONIBLE</span>

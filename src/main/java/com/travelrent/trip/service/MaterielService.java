@@ -5,6 +5,8 @@ import com.travelrent.trip.entity.Materiel;
 import com.travelrent.trip.enums.CategorieMateriel;
 import com.travelrent.trip.exception.ResourceNotFoundException;
 import com.travelrent.trip.repository.MaterielRepository;
+import com.travelrent.trip.repository.ReservationRepository;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -13,9 +15,12 @@ import java.util.List;
 public class MaterielService {
 
     private final MaterielRepository materielRepository;
+    private final ReservationRepository reservationRepository;
 
-    public MaterielService(MaterielRepository materielRepository) {
+
+    public MaterielService(MaterielRepository materielRepository, ReservationRepository reservationRepository) {
         this.materielRepository = materielRepository;
+        this.reservationRepository = reservationRepository;
     }
 
     public List<Materiel> getAll() {
@@ -54,10 +59,17 @@ public class MaterielService {
         return materielRepository.save(materiel);
     }
 
+    @Transactional
     public void delete(Long id) {
 
-        //  supprimer seulement si existe
-        Materiel materiel = getById(id);
+        Materiel materiel = materielRepository.findById(id)
+                .orElseThrow(() -> new ResourceNotFoundException("Matériel introuvable id=" + id));
+
+        // blocage si déjà utilisé dans une réservation
+        if (reservationRepository.existsByMateriel(materiel)) {
+            throw new IllegalArgumentException("reservations");
+        }
+
         materielRepository.delete(materiel);
     }
 

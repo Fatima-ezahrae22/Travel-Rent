@@ -56,57 +56,65 @@
 
     <!-- ✅ Table matériels -->
     <div th:if="${!#lists.isEmpty(materiels)}" class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>Nom</th>
-                <th>Catégorie</th>
-                <th>Description</th>
-                <th>Prix/Jour</th>
-                <th>Stock</th>
-                <th>État</th>
-                <th>Action</th>
-            </tr>
-            </thead>
+       <div class="cards-grid" th:if="${!#lists.isEmpty(materiels)}">
 
-            <tbody>
-            <tr th:each="m : ${materiels}">
-                <td th:text="${m.nom}"></td>
+    <div class="materiel-card" th:each="m : ${materiels}">
 
-                <td>
-                    <span class="badge badge-blue" th:text="${m.categorie}"></span>
-                </td>
+        <!-- ✅ Image -->
+        <div class="materiel-img-wrap">
+            <img class="materiel-img"
+                 th:src="${m.imageUrl != null ? m.imageUrl : '/images/default.png'}"
+                 alt="materiel">
+        </div>
 
-                <td th:text="${m.description != null && !m.description.isBlank() ? m.description : '-'}"></td>
+        <!-- ✅ Infos -->
+        <div class="materiel-body">
+            <h3 class="materiel-title" th:text="${m.nom}"></h3>
 
-                <td th:text="${m.prixParJour} + ' DH'"></td>
+            <div class="materiel-category" th:text="${m.categorie}"></div>
 
-                <td>
-                    <span class="badge badge-primary" th:text="${m.stock}"></span>
-                </td>
+            <p class="materiel-desc"
+               th:text="${m.description != null ? m.description : 'Aucune description'}"></p>
 
-                <td>
-                    <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge badge-green">DISPONIBLE</span>
-                    <span th:if="${m.etat.name() != 'DISPONIBLE'}"
-                          class="badge badge-red"
-                          th:text="${m.etat}">
-                    </span>
-                </td>
+            <div class="materiel-infos">
+                <span><b>Prix/Jour:</b> <span th:text="${m.prixParJour}"></span> DH</span><br>
+                <span><b>Stock:</b> <span th:text="${m.stock}"></span></span><br>
+             <div class="etat-wrap">
+    <span class="etat-label"><b>État:</b></span>
 
-                <td>
-                    <span th:if="${m.stock <= 0 || m.etat.name() != 'DISPONIBLE'}" class="badge badge-red">
-                        ❌ Indisponible
-                    </span>
+    <span class="etat-badge"
+          th:classappend="
+              ${m.etat.name() == 'DISPONIBLE'} ? 'etat-disponible' :
+              (${m.etat.name() == 'LOUE'} ? 'etat-loue' : 'etat-maintenance')
+          "
+          th:text="${m.etat}">
+    </span>
+</div>
 
-                    <a th:if="${m.stock > 0 && m.etat.name() == 'DISPONIBLE'}"
-                       class="btn btn-primary"
-                       th:href="@{'/user/reservations/new/' + ${m.id}}">
-                        ✅ Réserver
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
+            </div>
+
+            <!-- ✅ Action -->
+            <div class="materiel-actions">
+
+                <a th:if="${m.etat.name() == 'DISPONIBLE' and m.stock > 0}"
+                   class="btn btn-success"
+                   th:href="@{/user/reservations/new/{id}(id=${m.id})}">
+                    ✅ Réserver
+                </a>
+
+                <button th:if="${m.etat.name() != 'DISPONIBLE' or m.stock <= 0}"
+                        class="btn btn-danger"
+                        disabled>
+                    ❌ Indisponible
+                </button>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
     </div>
 
 </div>

@@ -509,3 +509,116 @@ tbody tr:hover {
         justify-content: center;
     }
 }
+
+/* ✅ GRID (affichage côte à côte) */
+.cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 20px;
+    margin-top: 20px;
+}
+
+/* ✅ CARD */
+.materiel-card {
+    background: #fff;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 6px 16px rgba(0,0,0,0.06);
+    border: 1px solid #eee;
+    transition: 0.2s;
+}
+
+.materiel-card:hover {
+    transform: translateY(-3px);
+}
+
+/* ✅ IMAGE */
+.materiel-img-wrap {
+    width: 100%;
+    height: 160px;
+    background: #f6f6f6;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.materiel-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* ✅ BODY */
+.materiel-body {
+    padding: 14px;
+}
+
+.materiel-title {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.materiel-category {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    background: #eef3ff;
+    color: #2d5be3;
+    font-weight: 600;
+    font-size: 12px;
+}
+
+.materiel-desc {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #666;
+    min-height: 35px;
+}
+
+.materiel-infos {
+    margin-top: 10px;
+    font-size: 13px;
+    color: #333;
+    line-height: 1.5;
+}
+
+/* ✅ ACTIONS */
+.materiel-actions {
+    margin-top: 12px;
+    display: flex;
+    justify-content: center;
+}
+/* ✅ Badge état */
+.etat-wrap {
+    margin-top: 10px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.etat-badge {
+    padding: 5px 10px;
+    border-radius: 16px;
+    font-size: 12px;
+    font-weight: 700;
+    display: inline-block;
+}
+
+/* ✅ Couleurs par état */
+.etat-disponible {
+    background: #dff6e5;
+    color: #0a7a2f;
+}
+
+.etat-loue {
+    background: #ffe1e1;
+    color: #c40000;
+}
+
+.etat-maintenance {
+    background: #fff2cc;
+    color: #a87400;
+}
+

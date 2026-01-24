@@ -30,6 +30,9 @@ public class Materiel {
 
     @Column(nullable=false)
     private double prixParJour;
+    @Column
+    private String imageUrl; 
+
 
     public Materiel() {}
 
@@ -54,4 +57,8 @@ public class Materiel {
 
     public double getPrixParJour() { return prixParJour; }
     public void setPrixParJour(double prixParJour) { this.prixParJour = prixParJour; }
+    
+    public String getImageUrl() { return imageUrl; }
+    public void setImageUrl(String imageUrl) { this.imageUrl = imageUrl; }
+
 }

@@ -1,6 +1,8 @@
 
 package com.travelrent.trip.repository;
 
+import com.travelrent.trip.entity.Materiel;
+
 import com.travelrent.trip.entity.Reservation;
 import com.travelrent.trip.entity.User;
 import com.travelrent.trip.enums.StatutReservation;
@@ -33,4 +35,5 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
     // Liste réservations d'un user
     List<Reservation> findByUser(User user);
     boolean existsByUser(User user); 
+    boolean existsByMateriel(Materiel materiel);
 }
