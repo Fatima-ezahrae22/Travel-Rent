@@ -1,56 +1,219 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Admin Dashboard | TravelRent</title>
+    <title>Dashboard Admin — TravelRent</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
 </head>
 
-<body class="admin-theme">
+<body>
+<div class="admin-wrapper">
 
-<div class="container">
+    <!-- Sidebar -->
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('dashboard')}"></div>
 
-    <div class="page-header">
-        <div>
-            <h2>✅ Admin Dashboard</h2>
-            <p class="text-muted">Gérez les matériels, utilisateurs et réservations.</p>
+    <!-- Main -->
+    <main class="admin-main">
+
+        <!-- Topbar -->
+        <div class="admin-topbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button id="sidebar-toggle" style="background:none;border:none;cursor:pointer;color:var(--admin-muted);font-size:1.2rem;">☰</button>
+                <span class="admin-topbar-title">📊 Tableau de bord</span>
+            </div>
+            <div class="admin-topbar-right">
+                <span style="font-size:0.82rem; color:var(--admin-muted);">Admin</span>
+                <div class="admin-avatar">A</div>
+            </div>
         </div>
 
-        <div class="page-actions">
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+        <div class="admin-content">
+
+            <!-- Page Header -->
+            <div class="admin-page-header">
+                <div>
+                    <h1>Tableau de bord</h1>
+                    <p class="subtitle">Vue d'ensemble de la plateforme TravelRent.</p>
+                </div>
+                <div class="admin-page-actions">
+                    <a th:href="@{/admin/materiels/new}" class="btn-admin-primary">+ Ajouter matériel</a>
+                </div>
+            </div>
+
+            <!-- KPI Cards -->
+            <div class="kpi-grid">
+
+                <div class="kpi-card">
+                    <div class="kpi-icon teal">👥</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Utilisateurs inscrits</div>
+                        <div class="kpi-value" th:attr="data-count=${nbUsers}" th:text="${nbUsers}">0</div>
+                        <div class="kpi-trend">↗ Total clients</div>
+                        <a th:href="@{/admin/users}" class="kpi-link">Gérer →</a>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon blue">📦</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Matériels</div>
+                        <div class="kpi-value" th:attr="data-count=${nbMateriels}" th:text="${nbMateriels}">0</div>
+                        <div class="kpi-trend">↗ Dans le catalogue</div>
+                        <a th:href="@{/admin/materiels}" class="kpi-link">Gérer →</a>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon gold">📅</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Réservations</div>
+                        <div class="kpi-value" th:attr="data-count=${nbReservations}" th:text="${nbReservations}">0</div>
+                        <div class="kpi-trend">↗ Total toutes périodes</div>
+                        <a th:href="@{/admin/reservations}" class="kpi-link">Voir →</a>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon green">💰</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Revenus générés</div>
+                        <div class="kpi-value">
+                            <span th:text="${#numbers.formatDecimal(totalRevenu, 0, 'COMMA', 2, 'POINT')}">0</span>
+                            <span style="font-size:1rem;">DH</span>
+                        </div>
+                        <div class="kpi-trend">↗ Réservations terminées</div>
+                    </div>
+                </div>
+
+                <div class="kpi-card">
+                    <div class="kpi-icon red">⚠️</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Pénalités actives</div>
+                        <div class="kpi-value" th:attr="data-count=${nbPenalites}" th:text="${nbPenalites}">0</div>
+                        <div class="kpi-trend">Retards en cours</div>
+                        <a th:href="@{/admin/reservations}" class="kpi-link">Voir →</a>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Charts -->
+            <div class="chart-grid">
+                <div class="chart-card">
+                    <div class="chart-card-title">📊 Réservations par statut</div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="statutChart"></canvas>
+                    </div>
+                </div>
+
+                <div class="chart-card">
+                    <div class="chart-card-title">📦 Matériels par catégorie</div>
+                    <div class="chart-canvas-wrap">
+                        <canvas id="categorieChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Top Popular Materials -->
+            <div class="admin-card" style="margin-bottom: 24px;">
+                <div class="admin-card-title">🔥 Matériels les plus populaires (Top 3)</div>
+                <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 16px; margin-top:12px;">
+                    <div th:each="m : ${topMateriels}" class="kpi-card" style="border: 1px solid var(--gray-100); background: var(--surface); padding:16px; border-radius:var(--radius-lg); display:flex; align-items:center; gap:12px; margin-bottom:0;">
+                        <img th:src="${m.imageUrl != null ? m.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=100&auto=format&fit=crop'}" style="width:60px; height:60px; object-fit:cover; border-radius:8px;" onerror="this.src='https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=100&auto=format&fit=crop'">
+                        <div>
+                            <div style="font-weight: 600; color: var(--text-dark); font-size:0.95rem;" th:text="${m.nom}">Nom matériel</div>
+                            <div style="font-size: 0.8rem; color: var(--teal-600); margin-top:2px; font-weight:500;">
+                                🔥 <span th:text="${m.nbReservations}">0</span> locations
+                            </div>
+                            <div style="font-size: 0.78rem; color: var(--gray-400); margin-top:2px;">
+                                Note : <span th:text="${m.rating}">5.0</span> ★
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quick Actions -->
+            <div class="admin-card">
+                <div class="admin-card-title">⚡ Actions rapides</div>
+                <div style="display:flex; gap:12px; flex-wrap:wrap;">
+                    <a th:href="@{/admin/materiels/new}" class="btn-admin-primary">➕ Nouveau matériel</a>
+                    <a th:href="@{/admin/materiels}" class="btn-admin-secondary">📦 Gérer les matériels</a>
+                    <a th:href="@{/admin/reservations}" class="btn-admin-secondary">📅 Voir les réservations</a>
+                    <a th:href="@{/admin/users}" class="btn-admin-secondary">👥 Gérer les utilisateurs</a>
+                </div>
+            </div>
+
         </div>
-    </div>
-
-    <!-- ✅ Stats -->
-    <div class="cards">
-
-        <div class="card">
-            <h3>👥 Utilisateurs</h3>
-            <p class="text-muted">Total inscrits</p>
-            <h2 th:text="${nbUsers}">0</h2>
-            <a class="btn btn-primary" th:href="@{/admin/users}">Voir users</a>
-        </div>
-
-        <div class="card">
-            <h3>📦 Matériels</h3>
-            <p class="text-muted">Matériels disponibles</p>
-            <h2 th:text="${nbMateriels}">0</h2>
-            <a class="btn btn-primary" th:href="@{/admin/materiels}">Voir matériels</a>
-        </div>
-
-        <div class="card">
-            <h3>📅 Réservations</h3>
-            <p class="text-muted">Toutes les réservations</p>
-            <h2 th:text="${nbReservations}">0</h2>
-            <a class="btn btn-primary" th:href="@{/admin/reservations}">Voir réservations</a>
-        </div>
-
-    </div>
-
+    </main>
 </div>
 
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+
+<script th:inline="javascript">
+    // Statut Chart
+    const statutData = {
+        labels: ['En cours', 'Terminées', 'En retard'],
+        datasets: [{
+            data: [
+                [[${nbEnCours}]],
+                [[${nbTerminees}]],
+                [[${nbEnRetard}]]
+            ],
+            backgroundColor: ['rgba(59,130,246,0.75)', 'rgba(16,185,129,0.75)', 'rgba(239,68,68,0.75)'],
+            borderColor: ['#3b82f6', '#10b981', '#ef4444'],
+            borderWidth: 2,
+            hoverOffset: 6
+        }]
+    };
+
+    // Catégorie chart (bar chart)
+    const catLabels   = [[${catLabels}]];
+    const catCounts   = [[${catCounts}]];
+
+    const chartDefaults = {
+        plugins: {
+            legend: { labels: { color: '#94a3b8', font: { family: 'Inter' } } }
+        }
+    };
+
+    new Chart(document.getElementById('statutChart'), {
+        type: 'doughnut',
+        data: statutData,
+        options: {
+            ...chartDefaults,
+            cutout: '65%',
+            plugins: { legend: { position: 'bottom', labels: { color: '#94a3b8', padding: 16 } } }
+        }
+    });
+
+    new Chart(document.getElementById('categorieChart'), {
+        type: 'bar',
+        data: {
+            labels: catLabels.length > 0 ? catLabels : ['CAMPING','RANDONNEE','PLAGE','VOYAGE','ACCESSOIRES','LOISIRS'],
+            datasets: [{
+                label: 'Nombre de matériels',
+                data: catCounts.length > 0 ? catCounts : [0,0,0,0,0,0],
+                backgroundColor: 'rgba(13,148,136,0.65)',
+                borderColor: '#0d9488',
+                borderWidth: 1.5,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            ...chartDefaults,
+            scales: {
+                x: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' } },
+                y: { ticks: { color: '#64748b' }, grid: { color: 'rgba(255,255,255,0.05)' }, beginAtZero: true }
+            },
+            plugins: { legend: { display: false } }
+        }
+    });
+</script>
 </body>
 </html>

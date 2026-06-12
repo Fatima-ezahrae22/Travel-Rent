@@ -1,6 +1,7 @@
 package com.travelrent.trip.entity;
 
 import jakarta.persistence.*;
+import jakarta.validation.constraints.*;
 import java.util.HashSet;
 import java.util.Set;
 
@@ -12,21 +13,31 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @NotBlank(message = "Le nom d'utilisateur est obligatoire")
+    @Size(min = 3, max = 50, message = "Le nom d'utilisateur doit contenir entre 3 et 50 caractères")
     @Column(unique = true, nullable = false, length = 50)
     private String username;
 
+    @NotBlank(message = "Le mot de passe est obligatoire")
+    @Size(min = 6, message = "Le mot de passe doit contenir au moins 6 caractères")
     @Column(nullable = false)
     private String password;
 
+    @NotBlank(message = "L'adresse email est obligatoire")
+    @Email(message = "L'adresse email doit être valide")
     @Column(unique = true, nullable = false, length = 120)
     private String email;
+
 
     private String firstName;
     private String lastName;
     private String phone;
     private String address;
+    private String profilePicture;
+    private java.time.LocalDate dateInscription = java.time.LocalDate.now();
 
     private boolean enabled = true;
+
 
     @ManyToMany(fetch = FetchType.EAGER)
     @JoinTable(
@@ -68,4 +79,11 @@ public class User {
 
     public Set<Role> getRoles() { return roles; }
     public void setRoles(Set<Role> roles) { this.roles = roles; }
+
+    public String getProfilePicture() { return profilePicture; }
+    public void setProfilePicture(String profilePicture) { this.profilePicture = profilePicture; }
+
+    public java.time.LocalDate getDateInscription() { return dateInscription; }
+    public void setDateInscription(java.time.LocalDate dateInscription) { this.dateInscription = dateInscription; }
 }
+

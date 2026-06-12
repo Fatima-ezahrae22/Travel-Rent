@@ -1,149 +1,195 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Réserver | TravelRent</title>
+    <title>Réserver — TravelRent</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 
-<body class="user-theme">
+<body>
 
+<!-- Navbar -->
+<div th:replace="~{fragments/user-navbar :: navbar('')}"></div>
+
+<div class="user-content">
 <div class="container">
 
+    <!-- Page Header -->
     <div class="page-header">
         <div>
-            <h2>✅ Réservation</h2>
-            <p class="text-muted">Complétez les informations pour réserver.</p>
+            <h1>📋 Nouvelle réservation</h1>
+            <p class="text-muted">Complétez les informations pour confirmer votre réservation.</p>
         </div>
-
         <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/user/materiels}">⬅ Retour matériels</a>
-
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <a class="btn btn-secondary" th:href="@{/user/materiels}">⬅ Retour aux matériels</a>
         </div>
     </div>
 
-    <!-- ✅ Erreur -->
+    <!-- Error -->
     <div th:if="${error}" class="alert alert-danger">
         ❌ <span th:text="${error}"></span>
     </div>
 
-    <!-- ✅ Carte Matériel -->
-    <div class="card">
-        <h3 th:text="${materiel.nom}"></h3>
+    <!-- Layout -->
+    <div class="reservation-layout">
 
-        <p>
-            Catégorie :
-            <span class="badge badge-blue" th:text="${materiel.categorie}"></span>
-        </p>
+        <!-- LEFT — Materiel Info -->
+        <div>
+            <div class="reservation-materiel-card">
+                <img class="reservation-materiel-img"
+                     th:src="${materiel.imageUrl != null ? materiel.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop'}"
+                     th:alt="${materiel.nom}"
+                     onerror="this.src='https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=600&auto=format&fit=crop'">
 
-        <p th:if="${materiel.description != null && !materiel.description.isBlank()}"
-           th:text="${materiel.description}">
-        </p>
+                <div class="reservation-materiel-body">
+                    <h2 class="reservation-materiel-name" th:text="${materiel.nom}">Nom</h2>
 
-        <p>
-            Prix / jour :
-            <b th:text="${materiel.prixParJour} + ' DH'"></b>
-        </p>
+                    <div style="display:flex; gap:10px; flex-wrap:wrap; margin-bottom:14px;">
+                        <span class="badge badge-blue" th:text="${materiel.categorie}">Cat</span>
+                        <span class="etat-badge etat-disponible">✅ Disponible</span>
+                    </div>
 
-        <p>
-            Stock disponible :
-            <b th:text="${materiel.stock}"></b>
-        </p>
-    </div>
+                    <p th:if="${materiel.description != null}"
+                       style="color:var(--gray-600); font-size:0.9rem; line-height:1.6; margin-bottom:14px;"
+                       th:text="${materiel.description}"></p>
 
-    <!-- ✅ Formulaire -->
-    <div class="card">
-        <form th:action="@{/user/reservations}" method="post">
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                        <div style="background:var(--gray-50); border-radius:var(--radius); padding:12px; text-align:center;">
+                            <div style="font-size:0.72rem; color:var(--gray-400); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Prix/jour</div>
+                            <div style="font-size:1.2rem; font-weight:800; color:var(--primary); margin-top:4px;">
+                                <span th:text="${materiel.prixParJour}">0</span> DH
+                            </div>
+                        </div>
+                        <div style="background:var(--gray-50); border-radius:var(--radius); padding:12px; text-align:center;">
+                            <div style="font-size:0.72rem; color:var(--gray-400); font-weight:600; text-transform:uppercase; letter-spacing:0.5px;">Stock dispo</div>
+                            <div style="font-size:1.2rem; font-weight:800; color:var(--gray-700); margin-top:4px;">
+                                <span th:text="${materiel.stock}">0</span> unités
+                            </div>
+                        </div>
+                    </div>
 
-            <input type="hidden" name="materielId" th:value="${materiel.id}" />
-
-            <label for="quantite">Quantité :</label>
-            <input class="input"
-                   id="quantite"
-                   type="number"
-                   name="quantite"
-                   min="1"
-                   th:attr="max=${materiel.stock}"
-                   required />
-
-            <label for="dateDebut">Date début :</label>
-            <input class="input"
-                   id="dateDebut"
-                   type="date"
-                   name="dateDebut"
-                   required />
-
-            <label for="dateFin">Date fin :</label>
-            <input class="input"
-                   id="dateFin"
-                   type="date"
-                   name="dateFin"
-                   required />
-
-            <div class="alert alert-info" style="margin-top:14px;">
-                💰 Prix total estimé :
-                <b id="prixTotal">0 DH</b>
+                    <!-- Prix total estimé -->
+                    <div class="reservation-price-display">
+                        <div class="reservation-price-label">💰 Estimation totale</div>
+                        <div class="reservation-price-value" id="prixTotal">0 DH</div>
+                        <div class="reservation-price-detail" id="prixDetail">Sélectionnez les dates et la quantité</div>
+                    </div>
+                </div>
             </div>
+        </div>
 
-            <button type="submit" class="btn btn-primary" style="width:100%; margin-top:14px;">
-                ✅ Confirmer la réservation
-            </button>
+        <!-- RIGHT — Form -->
+        <div>
+            <div class="reservation-form-card">
+                <div class="card-header">
+                    <h3 class="card-title">📅 Détails de la réservation</h3>
+                </div>
 
-        </form>
+                <form th:action="@{/user/reservations}" method="post" id="reservationForm">
+                    <input type="hidden" name="materielId" th:value="${materiel.id}">
+
+                    <div class="form-group">
+                        <label for="dateDebut">📅 Date de début *</label>
+                        <input class="input" id="dateDebut" type="date" name="dateDebut" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="dateFin">📅 Date de fin *</label>
+                        <input class="input" id="dateFin" type="date" name="dateFin" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="quantite">📦 Quantité *</label>
+                        <input class="input" id="quantite" type="number"
+                               name="quantite" min="1"
+                               th:attr="max=${materiel.stock}"
+                               value="1" required>
+                        <small style="color:var(--gray-400); font-size:0.8rem;">
+                            Maximum : <span th:text="${materiel.stock}">0</span> unité(s)
+                        </small>
+                    </div>
+
+                    <!-- Durée info -->
+                    <div class="alert alert-info" id="durationInfo" style="display:none;">
+                        <span id="durationText"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-lg" style="width:100%; margin-top:8px;" id="submitBtn">
+                        ✅ Confirmer la réservation
+                    </button>
+
+                    <p style="font-size:0.78rem; color:var(--gray-400); text-align:center; margin-top:12px;">
+                        En confirmant, vous acceptez les conditions de location de TravelRent.
+                    </p>
+                </form>
+            </div>
+        </div>
+
     </div>
 
 </div>
+</div>
 
-<!-- ✅ IMPORTANT: th:inline="javascript" -->
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+
 <script th:inline="javascript">
-    const dateDebut = document.getElementById("dateDebut");
-    const dateFin = document.getElementById("dateFin");
-    const quantite = document.getElementById("quantite");
-    const prixTotalSpan = document.getElementById("prixTotal");
+    const prixParJour  = [[${materiel.prixParJour}]];
+    const stockMax     = [[${materiel.stock}]];
 
-    // ✅ Thymeleaf will inject this value correctly
-    const prixParJour = [[${materiel.prixParJour}]];
+    const dateDebutEl  = document.getElementById('dateDebut');
+    const dateFinEl    = document.getElementById('dateFin');
+    const quantiteEl   = document.getElementById('quantite');
+    const prixTotalEl  = document.getElementById('prixTotal');
+    const prixDetailEl = document.getElementById('prixDetail');
+    const durationInfo = document.getElementById('durationInfo');
+    const durationText = document.getElementById('durationText');
 
-    // ✅ Prevent past dates
-    const today = new Date().toISOString().split("T")[0];
-    dateDebut.setAttribute("min", today);
-    dateFin.setAttribute("min", today);
+    // Set min date to today
+    const today = new Date().toISOString().split('T')[0];
+    dateDebutEl.min = today;
+    dateFinEl.min   = today;
+
+    // Update dateFin min when dateDebut changes
+    dateDebutEl.addEventListener('change', () => {
+        dateFinEl.min = dateDebutEl.value;
+        if (dateFinEl.value && dateFinEl.value < dateDebutEl.value) {
+            dateFinEl.value = dateDebutEl.value;
+        }
+        calculerPrix();
+    });
 
     function calculerPrix() {
-        if (!dateDebut.value || !dateFin.value) {
-            prixTotalSpan.textContent = "0 DH";
+        const d1 = dateDebutEl.value ? new Date(dateDebutEl.value) : null;
+        const d2 = dateFinEl.value   ? new Date(dateFinEl.value)   : null;
+        const q  = parseInt(quantiteEl.value) || 0;
+
+        if (!d1 || !d2 || q <= 0 || d2 < d1) {
+            prixTotalEl.textContent  = '0 DH';
+            prixDetailEl.textContent = 'Sélectionnez les dates et la quantité';
+            durationInfo.style.display = 'none';
             return;
         }
 
-        const d1 = new Date(dateDebut.value);
-        const d2 = new Date(dateFin.value);
-        const q = parseInt(quantite.value || "0");
+        const nbJours = Math.round((d2 - d1) / (1000 * 60 * 60 * 24)) + 1;
+        const total   = nbJours * prixParJour * q;
 
-        if (q <= 0) {
-            prixTotalSpan.textContent = "0 DH";
-            return;
-        }
+        prixTotalEl.textContent  = total.toFixed(2) + ' DH';
+        prixDetailEl.textContent = `${nbJours} jour(s) × ${prixParJour} DH × ${q} unité(s)`;
 
-        const diffTime = d2.getTime() - d1.getTime();
-        const nbJours = Math.floor(diffTime / (1000 * 60 * 60 * 24)) + 1;
-
-        if (nbJours <= 0) {
-            prixTotalSpan.textContent = "0 DH";
-            return;
-        }
-
-        const total = nbJours * prixParJour * q;
-        prixTotalSpan.textContent = total.toFixed(2) + " DH";
+        durationInfo.style.display = 'flex';
+        durationText.textContent   = `📅 Durée : ${nbJours} jour(s) | 💰 Total : ${total.toFixed(2)} DH`;
     }
 
-    dateDebut.addEventListener("change", calculerPrix);
-    dateFin.addEventListener("change", calculerPrix);
-    quantite.addEventListener("input", calculerPrix);
+    dateDebutEl.addEventListener('change', calculerPrix);
+    dateFinEl.addEventListener('change', calculerPrix);
+    quantiteEl.addEventListener('input', calculerPrix);
 </script>
-
 </body>
 </html>

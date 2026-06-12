@@ -5,10 +5,12 @@ import com.travelrent.trip.entity.User;
 import com.travelrent.trip.enums.RoleName;
 import com.travelrent.trip.repository.RoleRepository;
 import com.travelrent.trip.repository.UserRepository;
+import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
+import org.springframework.validation.BindingResult;
 import org.springframework.web.bind.annotation.*;
 
 @Controller
@@ -38,22 +40,14 @@ public class AuthController {
     }
 
     @PostMapping("/signup")
-    public String signup(@ModelAttribute("user") User user, Model model) {
+    public String signup(@Valid @ModelAttribute("user") User user, BindingResult bindingResult, Model model) {
 
-        if (user.getUsername() == null || user.getUsername().trim().isEmpty()) {
-            model.addAttribute("error", "Username obligatoire !");
+        if (bindingResult.hasErrors()) {
+            String errorMsg = bindingResult.getAllErrors().get(0).getDefaultMessage();
+            model.addAttribute("error", errorMsg);
             return "signup";
         }
 
-        if (user.getEmail() == null || user.getEmail().trim().isEmpty()) {
-            model.addAttribute("error", "Email obligatoire !");
-            return "signup";
-        }
-
-        if (user.getPassword() == null || user.getPassword().length() < 6) {
-            model.addAttribute("error", "Mot de passe doit contenir au moins 6 caractères !");
-            return "signup";
-        }
 
         if (userRepository.existsByUsername(user.getUsername())) {
             model.addAttribute("error", "Username déjà utilisé !");

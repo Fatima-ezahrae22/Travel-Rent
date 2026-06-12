@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
+<head>
+    <title>Mon Profil — TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/user-navbar :: navbar('profile')}"></div>
+
+<div class="user-content">
+<div class="container">
+
+    <!-- Header -->
+    <div class="page-header">
+        <div>
+            <h1>👤 Mon Profil</h1>
+            <p class="text-muted">Gérez vos informations personnelles et consultez vos statistiques.</p>
+        </div>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${param.profileSaved}" class="alert alert-success" data-auto-dismiss="5000">
+        ✅ Profil mis à jour avec succès !
+    </div>
+    <div th:if="${error}" class="alert alert-danger">
+        ❌ <span th:text="${error}"></span>
+    </div>
+
+    <!-- Profile Layout -->
+    <div class="profile-layout">
+
+        <!-- LEFT sidebar card -->
+        <div>
+            <div class="profile-sidebar-card">
+                <!-- Avatar -->
+                <div class="profile-avatar-wrap">
+                    <img th:if="${user.profilePicture != null and !#strings.isEmpty(user.profilePicture)}"
+                         th:src="${user.profilePicture}"
+                         alt="Avatar"
+                         style="width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid var(--teal-500); box-shadow: var(--shadow-md); display: block; margin: 0 auto 16px auto;">
+                    <div th:if="${user.profilePicture == null or #strings.isEmpty(user.profilePicture)}"
+                         class="profile-avatar"
+                         th:text="${user.firstName != null ? #strings.substring(user.firstName,0,1).toUpperCase() : #strings.substring(user.username,0,1).toUpperCase()}">
+                        U
+                    </div>
+                </div>
+
+
+                <div class="profile-name"
+                     th:text="${(user.firstName != null ? user.firstName : '') + ' ' + (user.lastName != null ? user.lastName : '')}">
+                    Nom Prénom
+                </div>
+                <div class="profile-username">@<span th:text="${user.username}">username</span></div>
+
+                <div style="margin-top:12px;">
+                    <span th:if="${user.enabled}" class="badge badge-green">✅ Compte actif</span>
+                    <span th:if="${!user.enabled}" class="badge badge-red">❌ Inactif</span>
+                </div>
+
+                <!-- Stats -->
+                <div class="profile-stats">
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" th:text="${nbReservations}">0</div>
+                        <div class="profile-stat-label">Réservations</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" th:text="${nbTerminees}">0</div>
+                        <div class="profile-stat-label">Terminées</div>
+                    </div>
+                    <div class="profile-stat">
+                        <div class="profile-stat-value" th:text="${nbEnCours}">0</div>
+                        <div class="profile-stat-label">En cours</div>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px; padding-top:20px; border-top:1px solid var(--gray-100);">
+                    <a th:href="@{/user/reservations/my}" class="btn btn-secondary" style="width:100%;">
+                        📅 Voir mes réservations
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT — Edit form -->
+        <div>
+            <div class="card">
+                <div class="card-header">
+                    <h3 class="card-title">✏️ Modifier mes informations</h3>
+                </div>
+
+                <form th:action="@{/user/profile}" th:object="${user}" method="post" id="profileForm">
+
+                    <div style="display:grid; grid-template-columns:1fr 1fr; gap:14px;">
+                        <div class="form-group">
+                            <label for="firstName">Prénom</label>
+                            <input class="input" id="firstName" type="text" th:field="*{firstName}"
+                                   placeholder="Jean">
+                        </div>
+                        <div class="form-group">
+                            <label for="lastName">Nom</label>
+                            <input class="input" id="lastName" type="text" th:field="*{lastName}"
+                                   placeholder="Dupont">
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="email">Email</label>
+                        <input class="input" id="email" type="email" th:field="*{email}"
+                               placeholder="jean@example.com" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="phone">Téléphone</label>
+                        <input class="input" id="phone" type="tel" th:field="*{phone}"
+                               placeholder="+212 6XX XXX XXX">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="address">Adresse</label>
+                        <input class="input" id="address" type="text" th:field="*{address}"
+                               placeholder="123 Rue des Voyageurs, Casablanca">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profilePicture">Choisissez votre avatar de voyage</label>
+                        <select class="input" id="profilePicture" th:field="*{profilePicture}">
+                            <option value="">👤 Par défaut (Initiales)</option>
+                            <option value="https://images.unsplash.com/photo-1537905569824-f89f14cceb68?w=150&auto=format&fit=crop">⛺ Camping Enthusiast</option>
+                            <option value="https://images.unsplash.com/photo-1527631746610-bca00a040d60?w=150&auto=format&fit=crop">🥾 Active Hiker</option>
+                            <option value="https://images.unsplash.com/photo-1502680390469-be75c86b636f?w=150&auto=format&fit=crop">🏄 Beach Surfer</option>
+                            <option value="https://images.unsplash.com/photo-1522075469751-3a6694fb2f61?w=150&auto=format&fit=crop">✈️ Globe Trotter</option>
+                            <option value="https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150&auto=format&fit=crop">🚗 Road Tripper</option>
+                        </select>
+                    </div>
+
+
+                    <div style="background:var(--gray-50); border-radius:var(--radius); padding:16px; margin-bottom:18px;">
+                        <p style="font-size:0.82rem; color:var(--gray-500); margin:0;">
+                            🔒 Pour changer votre mot de passe ou nom d'utilisateur, contactez un administrateur.
+                        </p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" id="saveProfileBtn">
+                        💾 Enregistrer les modifications
+                    </button>
+
+                </form>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/validation.js}"></script>
+</body>
+</html>

@@ -1,43 +1,40 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Matériels | TravelRent</title>
+    <title>Matériels — TravelRent</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Parcourez et réservez nos matériels de voyage, camping, randonnée et loisirs.">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 
-<body class="user-theme">
+<body>
 
+<!-- Navbar -->
+<div th:replace="~{fragments/user-navbar :: navbar('materiels')}"></div>
+
+<div class="user-content">
 <div class="container">
 
+    <!-- Page Header -->
     <div class="page-header">
         <div>
-            <h2>🛍️ Matériels Disponibles</h2>
-            <p class="text-muted">Recherchez un matériel et réservez facilement.</p>
-        </div>
-
-        <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/user/home}">⬅ Retour Home</a>
-            <a class="btn btn-secondary" th:href="@{/user/reservations/my}">📌 Mes réservations</a>
-
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <h1>🛍️ Matériels disponibles</h1>
+            <p class="text-muted">Trouvez l'équipement parfait pour votre prochaine aventure.</p>
         </div>
     </div>
 
-    <!-- ✅ Search + Filter -->
-    <form class="search-bar" th:action="@{/user/materiels}" method="get">
-        <input class="input"
-               type="text"
-               name="keyword"
-               placeholder="🔎 Rechercher un matériel par nom..."
-               th:value="${keyword}">
+    <!-- Search & Filter -->
+    <form class="search-bar" th:action="@{/user/materiels}" method="get" id="searchForm">
+        <span style="font-size:1.1rem;">🔍</span>
+        <input class="input" type="text" name="keyword"
+               placeholder="Rechercher un matériel par nom..."
+               th:value="${keyword}" id="searchInput">
 
-        <select class="input" name="categorie">
-            <option value="">📂 Toutes les catégories</option>
-
+        <select class="input" name="categorie" id="categorieFilter" style="flex:0 0 200px;">
+            <option value="">📂 Toutes catégories</option>
             <option th:each="c : ${categories}"
                     th:value="${c.name()}"
                     th:text="${c.name()}"
@@ -45,79 +42,143 @@
             </option>
         </select>
 
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-        <a class="btn btn-secondary" th:href="@{/user/materiels}">Réinitialiser</a>
+        <button type="submit" class="btn btn-primary" id="searchBtn">Rechercher</button>
+        <a class="btn btn-secondary" th:href="@{/user/materiels}" id="resetBtn">Réinitialiser</a>
     </form>
 
-    <!-- ✅ Résultat vide -->
-    <div th:if="${#lists.isEmpty(materiels)}" class="alert alert-warning">
-        ⚠️ Aucun matériel trouvé.
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(materiels)}" class="empty-state">
+        <div class="empty-state-icon">🔍</div>
+        <div class="empty-state-title">Aucun matériel trouvé</div>
+        <div class="empty-state-desc">Essayez d'autres mots-clés ou réinitialisez les filtres.</div>
+        <a th:href="@{/user/materiels}" class="btn btn-primary">Voir tous les matériels</a>
     </div>
 
-    <!-- ✅ Table matériels -->
-    <div th:if="${!#lists.isEmpty(materiels)}" class="table-wrap">
-       <div class="cards-grid" th:if="${!#lists.isEmpty(materiels)}">
+    <!-- Results count -->
+    <div th:if="${!#lists.isEmpty(materiels)}"
+         style="font-size:0.85rem; color:var(--gray-500); margin-bottom:16px;">
+        <span th:text="${#lists.size(materiels)}">0</span> matériel(s) trouvé(s)
+    </div>
 
-    <div class="materiel-card" th:each="m : ${materiels}">
+    <!-- Materiels Grid -->
+    <div th:if="${!#lists.isEmpty(materiels)}" class="materiels-grid" id="materielsGrid">
 
-        <!-- ✅ Image -->
-        <div class="materiel-img-wrap">
-            <img class="materiel-img"
-                 th:src="${m.imageUrl != null ? m.imageUrl : '/images/default.png'}"
-                 alt="materiel">
-        </div>
+        <div class="materiel-card" th:each="m : ${materiels}">
 
-        <!-- ✅ Infos -->
-        <div class="materiel-body">
-            <h3 class="materiel-title" th:text="${m.nom}"></h3>
+            <!-- Image -->
+            <div class="materiel-img-wrap">
+                <img class="materiel-img"
+                     th:src="${m.imageUrl != null ? m.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&auto=format&fit=crop'}"
+                     th:alt="${m.nom}"
+                     onerror="this.src='https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=400&auto=format&fit=crop'">
 
-            <div class="materiel-category" th:text="${m.categorie}"></div>
+                <div class="materiel-img-overlay"></div>
 
-            <p class="materiel-desc"
-               th:text="${m.description != null ? m.description : 'Aucune description'}"></p>
-
-            <div class="materiel-infos">
-                <span><b>Prix/Jour:</b> <span th:text="${m.prixParJour}"></span> DH</span><br>
-                <span><b>Stock:</b> <span th:text="${m.stock}"></span></span><br>
-             <div class="etat-wrap">
-    <span class="etat-label"><b>État:</b></span>
-
-    <span class="etat-badge"
-          th:classappend="
-              ${m.etat.name() == 'DISPONIBLE'} ? 'etat-disponible' :
-              (${m.etat.name() == 'LOUE'} ? 'etat-loue' : 'etat-maintenance')
-          "
-          th:text="${m.etat}">
-    </span>
-</div>
-
+                <!-- État badge sur image -->
+                <div class="materiel-badge-overlay">
+                    <span class="etat-badge"
+                          th:classappend="${m.etat.name() == 'DISPONIBLE'} ? 'etat-disponible' :
+                                          (${m.etat.name() == 'LOUE'} ? 'etat-loue' : 'etat-maintenance')"
+                          th:text="${m.etat.name() == 'DISPONIBLE'} ? '✅ Disponible' :
+                                   (${m.etat.name() == 'LOUE'} ? '🔴 Loué' : '🔧 Maintenance')">
+                    </span>
+                </div>
             </div>
 
-            <!-- ✅ Action -->
-            <div class="materiel-actions">
+            <!-- Body -->
+            <div class="materiel-body">
+                <h3 class="materiel-title">
+                    <a th:href="@{/user/materiels/detail/{id}(id=${m.id})}" th:text="${m.nom}" style="text-decoration:none; color:inherit; transition:color 0.2s;">Nom matériel</a>
+                </h3>
 
+                <div style="display:flex; align-items:center; gap:6px; margin: 4px 0 10px 0; font-size:0.82rem;">
+                    <span style="color:#f59e0b;">★</span>
+                    <span style="font-weight:600; color:var(--text-dark);" th:text="${m.rating}">5.0</span>
+                    <span style="color:var(--gray-300);">|</span>
+                    <span style="color:var(--text-muted);" th:text="${m.nbReservations} + ' loc.'">0 loc.</span>
+                </div>
+
+                <div class="materiel-category" th:text="${m.categorie}">Catégorie</div>
+
+                <p class="materiel-desc"
+                   th:text="${m.description != null ? m.description : 'Aucune description disponible.'}">
+                </p>
+
+                <div class="materiel-meta">
+                    <div class="materiel-price">
+                        <span th:text="${m.prixParJour}">0</span> DH
+                        <span>/ jour</span>
+                    </div>
+                    <div class="materiel-stock">
+                        📦 Stock : <b th:text="${m.stock}">0</b>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action -->
+            <div class="materiel-actions" style="display:grid; grid-template-columns: 1fr 1.2fr; gap:8px;">
+                <a class="btn btn-secondary"
+                   th:href="@{/user/materiels/detail/{id}(id=${m.id})}"
+                   style="text-align:center;">
+                    🔍 Détails
+                </a>
+                
                 <a th:if="${m.etat.name() == 'DISPONIBLE' and m.stock > 0}"
                    class="btn btn-success"
-                   th:href="@{/user/reservations/new/{id}(id=${m.id})}">
-                    ✅ Réserver
+                   style="text-align:center;"
+                   th:href="@{/user/reservations/new/{id}(id=${m.id})}"
+                   th:id="'reserve-btn-' + ${m.id}">
+                    📅 Réserver
                 </a>
 
                 <button th:if="${m.etat.name() != 'DISPONIBLE' or m.stock <= 0}"
-                        class="btn btn-danger"
+                        class="btn btn-secondary"
+                        style="opacity:0.6; cursor:not-allowed;"
                         disabled>
-                    ❌ Indisponible
+                    ❌ Bloqué
                 </button>
-
             </div>
+
+
         </div>
 
     </div>
 
-</div>
+    <!-- Pagination wrapper -->
+    <div th:if="${totalPages > 1}" class="pagination-wrapper">
+        <!-- Précédent -->
+        <a class="pagination-btn" 
+           th:classappend="${currentPage == 0} ? 'disabled' : ''"
+           th:href="@{/user/materiels(keyword=${keyword}, categorie=${categorie}, sort=${sort}, page=${currentPage - 1})}">
+            ‹ Précédent
+        </a>
 
+        <!-- Page Numbers -->
+        <a class="pagination-btn"
+           th:each="p : ${#numbers.sequence(0, totalPages - 1)}"
+           th:classappend="${currentPage == p} ? 'active' : ''"
+           th:href="@{/user/materiels(keyword=${keyword}, categorie=${categorie}, sort=${sort}, page=${p})}"
+           th:text="${p + 1}">
+            1
+        </a>
+
+        <!-- Suivant -->
+        <a class="pagination-btn"
+           th:classappend="${currentPage == totalPages - 1} ? 'disabled' : ''"
+           th:href="@{/user/materiels(keyword=${keyword}, categorie=${categorie}, sort=${sort}, page=${currentPage + 1})}">
+            Suivant ›
+        </a>
     </div>
 
 </div>
+</div>
 
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

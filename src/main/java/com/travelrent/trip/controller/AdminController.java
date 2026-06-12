@@ -2,15 +2,19 @@ package com.travelrent.trip.controller;
 
 import com.travelrent.trip.entity.Materiel;
 import com.travelrent.trip.repository.UserRepository;
+import com.travelrent.trip.repository.PenaliteRepository;
 import com.travelrent.trip.service.MaterielService;
 import com.travelrent.trip.service.ReservationService;
 import com.travelrent.trip.enums.CategorieMateriel;
+import com.travelrent.trip.enums.StatutReservation;
 import com.travelrent.trip.service.UserService;
 
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+import java.util.ArrayList;
 
 @Controller
 @RequestMapping("/admin")
@@ -20,16 +24,18 @@ public class AdminController {
     private final ReservationService reservationService;
     private final UserRepository userRepository;
     private final UserService userService;
-
+    private final PenaliteRepository penaliteRepository;
 
     public AdminController(MaterielService materielService,
                            ReservationService reservationService,
                            UserRepository userRepository,
-                           UserService userService) {
+                           UserService userService,
+                           PenaliteRepository penaliteRepository) {
         this.materielService = materielService;
         this.reservationService = reservationService;
         this.userRepository = userRepository;
         this.userService = userService;
+        this.penaliteRepository = penaliteRepository;
     }
 
     @GetMapping("/dashboard")
@@ -38,18 +44,50 @@ public class AdminController {
         model.addAttribute("nbUsers", userRepository.count());
         model.addAttribute("nbMateriels", materielService.getAll().size());
         model.addAttribute("nbReservations", reservationService.toutesReservations().size());
+        model.addAttribute("totalRevenu", reservationService.getRevenusTotaux());
+        model.addAttribute("nbPenalites", penaliteRepository.count());
+
+        model.addAttribute("nbEnCours", reservationService.countByStatut(StatutReservation.EN_COURS));
+        model.addAttribute("nbTerminees", reservationService.countByStatut(StatutReservation.TERMINEE));
+        model.addAttribute("nbEnRetard", reservationService.countByStatut(StatutReservation.EN_RETARD));
+
+        List<String> catLabels = new ArrayList<>();
+        List<Integer> catCounts = new ArrayList<>();
+        for (CategorieMateriel cat : CategorieMateriel.values()) {
+            catLabels.add(cat.name());
+            catCounts.add(materielService.search(null, cat).size());
+        }
+        model.addAttribute("catLabels", catLabels);
+        model.addAttribute("catCounts", catCounts);
+        model.addAttribute("topMateriels", materielService.getTop3Popular());
 
         return "admin/dashboard";
     }
 
 
-    // ✅ CRUD Materiel + Search
+
+
+    // ✅ CRUD Materiel + Search & Filter
     @GetMapping("/materiels")
-    public String materiels(@RequestParam(required = false) String keyword, Model model) {
-    	model.addAttribute("materiels", materielService.search(keyword, null));
+    public String materiels(@RequestParam(required = false) String keyword,
+                            @RequestParam(required = false) String categorie,
+                            Model model) {
+        CategorieMateriel catEnum = null;
+        try {
+            if (categorie != null && !categorie.isBlank()) {
+                catEnum = CategorieMateriel.valueOf(categorie);
+            }
+        } catch (Exception e) {
+            catEnum = null;
+        }
+
+        model.addAttribute("materiels", materielService.search(keyword, catEnum));
         model.addAttribute("keyword", keyword);
+        model.addAttribute("categorie", categorie);
+        model.addAttribute("categories", CategorieMateriel.values());
         return "admin/materiels";
     }
+
 
     @GetMapping("/materiels/new")
     public String newMateriel(Model model) {
@@ -92,10 +130,27 @@ public class AdminController {
 
     // Admin liste réservations
     @GetMapping("/reservations")
-    public String reservations(Model model) {
-        model.addAttribute("reservations", reservationService.toutesReservations());
+    public String reservations(@RequestParam(required = false) String statut, Model model) {
+        StatutReservation statEnum = null;
+        try {
+            if (statut != null && !statut.isBlank()) {
+                statEnum = StatutReservation.valueOf(statut);
+            }
+        } catch (Exception e) {
+            statEnum = null;
+        }
+
+        model.addAttribute("reservations", reservationService.toutesReservations(statEnum));
+        model.addAttribute("selectedStatut", statut);
+        
+        model.addAttribute("nbEnCours", reservationService.countByStatut(StatutReservation.EN_COURS));
+        model.addAttribute("nbTerminees", reservationService.countByStatut(StatutReservation.TERMINEE));
+        model.addAttribute("nbEnRetard", reservationService.countByStatut(StatutReservation.EN_RETARD));
+        model.addAttribute("nbAnnulees", reservationService.countByStatut(StatutReservation.ANNULEE));
+        
         return "admin/reservations";
     }
+
  //  ACTION RETURN (POST) => /admin/reservations/return/{id}
     @PostMapping("/reservations/return/{id}")
     public String returnMateriel(@PathVariable Long id) {

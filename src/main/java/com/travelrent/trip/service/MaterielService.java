@@ -74,7 +74,7 @@ public class MaterielService {
     }
 
     /**
-     * Recherche:
+     * Recherche avec pagination:
      * - keyword dans nom
      * - catégorie optionnelle
      */
@@ -82,4 +82,15 @@ public class MaterielService {
         if (keyword != null && keyword.isBlank()) keyword = null;
         return materielRepository.search(keyword, categorie);
     }
+
+    public org.springframework.data.domain.Page<Materiel> searchPageable(String keyword, CategorieMateriel categorie, org.springframework.data.domain.Pageable pageable) {
+        if (keyword != null && keyword.isBlank()) keyword = null;
+        return materielRepository.searchPageable(keyword, categorie, pageable);
+    }
+
+    public List<Materiel> getTop3Popular() {
+        return materielRepository.findTop3ByOrderByNbReservationsDesc();
+    }
 }
+
+

@@ -1,127 +1,171 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Mes Réservations | TravelRent</title>
+    <title>Mes Réservations — TravelRent</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 
-<body class="user-theme">
+<body>
 
+<!-- Navbar -->
+<div th:replace="~{fragments/user-navbar :: navbar('reservations')}"></div>
+
+<div class="user-content">
 <div class="container">
 
+    <!-- Header -->
     <div class="page-header">
         <div>
-            <h2>📌 Mes Réservations</h2>
-            <p class="text-muted">Suivez vos réservations, paiements et pénalités.</p>
+            <h1>📅 Mes Réservations</h1>
+            <p class="text-muted">Suivez vos réservations, paiements et pénalités éventuelles.</p>
         </div>
-
         <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/user/home}">⬅ Retour Home</a>
-
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <a class="btn btn-primary" th:href="@{/user/materiels}">+ Nouvelle réservation</a>
         </div>
     </div>
 
-    <!-- ✅ Message succès réservation -->
-    <div th:if="${param.success}" class="alert alert-success">
-        ✅ Réservation ajoutée avec succès !
+    <!-- Status Filters -->
+    <div class="user-filters" style="margin-bottom:24px; display:flex; gap:10px; flex-wrap:wrap; background:white; padding:12px; border-radius:var(--radius); border:1px solid var(--gray-200); align-items:center;">
+        <span style="color:var(--gray-500); font-size:0.85rem; font-weight:600; margin-right:8px;">🏷️ Statut :</span>
+        <a th:href="@{/user/reservations/my}" class="btn-user-tab" th:classappend="${selectedStatut == null or selectedStatut == ''} ? 'active' : ''">
+            Tout
+        </a>
+        <a th:href="@{/user/reservations/my(statut='EN_COURS')}" class="btn-user-tab" th:classappend="${selectedStatut == 'EN_COURS'} ? 'active' : ''">
+            🔄 En cours
+        </a>
+        <a th:href="@{/user/reservations/my(statut='TERMINEE')}" class="btn-user-tab" th:classappend="${selectedStatut == 'TERMINEE'} ? 'active' : ''">
+            ✅ Terminées
+        </a>
+        <a th:href="@{/user/reservations/my(statut='EN_RETARD')}" class="btn-user-tab" th:classappend="${selectedStatut == 'EN_RETARD'} ? 'active' : ''">
+            ⚠️ En retard
+        </a>
+        <a th:href="@{/user/reservations/my(statut='ANNULEE')}" class="btn-user-tab" th:classappend="${selectedStatut == 'ANNULEE'} ? 'active' : ''">
+            ❌ Annulées
+        </a>
     </div>
 
-    <!-- ✅ Message succès annulation -->
-    <div th:if="${param.cancelSuccess}" class="alert alert-success">
-        ✅ Réservation annulée avec succès !
+
+    <!-- Flash messages (auto-dismiss) -->
+    <div th:if="${param.success}" class="alert alert-success" data-auto-dismiss="5000">
+        ✅ Réservation créée avec succès !
+    </div>
+    <div th:if="${param.cancelSuccess}" class="alert alert-success" data-auto-dismiss="5000">
+        ✅ Réservation annulée avec succès.
     </div>
 
-    <!-- ✅ Liste vide -->
-    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning">
-        ⚠️ Vous n'avez aucune réservation pour le moment.
+    <!-- Empty state -->
+    <div th:if="${#lists.isEmpty(reservations)}" class="empty-state">
+        <div class="empty-state-icon">📭</div>
+        <div class="empty-state-title" th:text="${selectedStatut != null ? 'Aucune réservation ' + #strings.toLowerCase(#strings.replace(selectedStatut, '_', ' ')) : 'Aucune réservation pour le moment'}">Aucune réservation pour le moment</div>
+        <div class="empty-state-desc" th:text="${selectedStatut != null ? 'Vous n\'avez pas de réservations avec ce statut actuellement.' : 'Explorez nos matériels et faites votre première réservation !'}">Explorez nos matériels et faites votre première réservation !</div>
+        <a th:href="@{/user/materiels}" class="btn btn-primary">🛍️ Voir les matériels</a>
     </div>
 
-    <!-- ✅ Table réservations -->
-    <div th:if="${!#lists.isEmpty(reservations)}" class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>Matériel</th>
-                <th>Date début</th>
-                <th>Date fin</th>
-                <th>Quantité</th>
-                <th>Prix Total</th>
-                <th>Date retour</th>
-                <th>Statut</th>
-                <th>Pénalité</th>
-                <th>Total à payer</th>
-                <th>Action</th>
-            </tr>
-            </thead>
 
-            <tbody>
-            <tr th:each="r : ${reservations}">
-                <td th:text="${r.materiel.nom}"></td>
-                <td th:text="${r.dateDebut}"></td>
-                <td th:text="${r.dateFin}"></td>
+    <!-- Reservations list -->
+    <div th:if="${!#lists.isEmpty(reservations)}" class="reservations-list">
 
-                <td>
-                    <span class="badge badge-primary" th:text="${r.quantite}"></span>
-                </td>
+        <div class="reservation-item" th:each="r : ${reservations}">
 
-                <td>
-                    <b th:text="${r.prixTotal} + ' DH'"></b>
-                </td>
+            <!-- Image -->
+            <img class="reservation-item-img"
+                 th:src="${r.materiel.imageUrl != null ? r.materiel.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=200&auto=format&fit=crop'}"
+                 th:alt="${r.materiel.nom}"
+                 onerror="this.src='https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=200&auto=format&fit=crop'">
 
-                <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
+            <!-- Info -->
+            <div class="reservation-item-info">
+                <div class="reservation-item-name" th:text="${r.materiel.nom}">Matériel</div>
 
-                <!-- ✅ Statut -->
-                <td>
-                    <span th:if="${r.statut.name() == 'EN_COURS'}" class="badge badge-blue">EN_COURS</span>
-                    <span th:if="${r.statut.name() == 'EN_RETARD'}" class="badge badge-red">EN_RETARD</span>
-                    <span th:if="${r.statut.name() == 'TERMINEE'}" class="badge badge-green">TERMINEE</span>
-                </td>
-
-                <!-- ✅ Pénalité -->
-                <td>
-                    <span th:if="${r.penalite != null}"
-                          class="badge badge-red"
-                          th:text="${r.penalite.montant} + ' DH'"></span>
-
-                    <span th:if="${r.penalite == null}" class="badge badge-green">0 DH</span>
-                </td>
-
-                <!-- ✅ Total à payer -->
-                <td>
-                    <b th:text="${r.prixTotal + (r.penalite != null ? r.penalite.montant : 0)} + ' DH'"></b>
-                </td>
-
-                <!-- ✅ Action -->
-                <td>
-                    <!-- ✅ Annuler si pas encore retournée -->
-                    <form th:if="${r.dateRetour == null}"
-                          th:action="@{'/user/reservations/cancel/' + ${r.id}}"
-                          method="post"
-                          style="display:inline;"
-                          onsubmit="return confirm('⚠️ Annuler cette réservation ?');">
-
-                        <button type="submit" class="btn btn-danger">
-                            ❌ Annuler
-                        </button>
-                    </form>
-
-                    <!-- ✅ Déjà finie -->
-                    <span th:if="${r.dateRetour != null}" class="badge badge-green">
-                        ✅ Finie
+                <div class="reservation-item-dates">
+                    <span>📅 Début : <b th:text="${r.dateDebut}">-</b></span>
+                    <span>📅 Fin : <b th:text="${r.dateFin}">-</b></span>
+                    <span th:if="${r.dateRetour != null}">
+                        🔄 Retour : <b th:text="${r.dateRetour}">-</b>
                     </span>
-                </td>
+                    <span>📦 Qté : <b th:text="${r.quantite}">0</b></span>
+                </div>
 
-            </tr>
-            </tbody>
-        </table>
+                <div class="reservation-item-meta">
+                    <!-- Statut -->
+                    <span th:if="${r.statut.name() == 'EN_COURS'}"   class="badge badge-blue">🔄 En cours</span>
+                    <span th:if="${r.statut.name() == 'EN_RETARD'}"  class="badge badge-red">⚠️ En retard</span>
+                    <span th:if="${r.statut.name() == 'TERMINEE'}"   class="badge badge-green">✅ Terminée</span>
+
+                    <!-- Catégorie -->
+                    <span class="badge badge-gray" th:text="${r.materiel.categorie}">Cat</span>
+
+                    <!-- Pénalité si retard -->
+                    <span th:if="${r.penalite != null}" class="badge badge-red">
+                        ⚠️ Pénalité : <span th:text="${r.penalite.montant}">0</span> DH
+                        (<span th:text="${r.penalite.joursRetard}">0</span> j)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Price + Action -->
+            <div style="display:flex; flex-direction:column; align-items:flex-end; gap:10px; flex-shrink:0;">
+                <div class="reservation-item-price">
+                    <div th:text="${r.prixTotal} + ' DH'" style="font-size:1.1rem;">0 DH</div>
+                    <div th:if="${r.penalite != null}" class="reservation-item-penalty">
+                        + <span th:text="${r.penalite.montant}">0</span> DH pénalité
+                    </div>
+                    <div th:if="${r.penalite != null}"
+                         style="font-size:0.85rem; font-weight:800; color:var(--danger); margin-top:4px;">
+                        Total : <span th:text="${r.prixTotal + r.penalite.montant}">0</span> DH
+                    </div>
+                </div>
+
+                <!-- Annuler si pas encore retourné -->
+                <form th:if="${r.dateRetour == null and r.statut.name() != 'TERMINEE'}"
+                      th:action="@{'/user/reservations/cancel/' + ${r.id}}"
+                      method="post">
+                    <button type="submit" class="btn btn-sm btn-danger"
+                            data-confirm="⚠️ Annuler cette réservation ?"
+                            th:id="'cancel-' + ${r.id}">
+                        ❌ Annuler
+                    </button>
+                </form>
+
+                <span th:if="${r.dateRetour != null}" class="badge badge-green">✅ Retourné</span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Summary stats -->
+    <div th:if="${!#lists.isEmpty(reservations)}"
+         style="display:flex; gap:20px; flex-wrap:wrap; margin-top:28px; padding:20px; background:white; border-radius:var(--radius-lg); border:1px solid var(--gray-200);">
+        <div style="text-align:center; flex:1;">
+            <div style="font-size:1.5rem; font-weight:800; color:var(--primary);" th:text="${#lists.size(reservations)}">0</div>
+            <div style="font-size:0.78rem; color:var(--gray-500);">Réservations total</div>
+        </div>
+        <div style="text-align:center; flex:1; border-left:1px solid var(--gray-100); padding-left:20px;">
+            <div style="font-size:1.5rem; font-weight:800; color:var(--secondary);">
+                <span th:text="${reservations.stream().filter(r -> r.statut.name() == 'EN_COURS').count()}">0</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--gray-500);">En cours</div>
+        </div>
+        <div style="text-align:center; flex:1; border-left:1px solid var(--gray-100); padding-left:20px;">
+            <div style="font-size:1.5rem; font-weight:800; color:var(--success);">
+                <span th:text="${reservations.stream().filter(r -> r.statut.name() == 'TERMINEE').count()}">0</span>
+            </div>
+            <div style="font-size:0.78rem; color:var(--gray-500);">Terminées</div>
+        </div>
     </div>
 
 </div>
+</div>
 
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

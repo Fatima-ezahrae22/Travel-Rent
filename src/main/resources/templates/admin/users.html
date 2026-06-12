@@ -1,114 +1,140 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Admin - Users | TravelRent</title>
+    <title>Utilisateurs — TravelRent Admin</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 
-<body class="admin-theme">
+<body>
+<div class="admin-wrapper">
 
-<div class="container">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('users')}"></div>
 
-    <div class="page-header">
-        <div>
-            <h2>👥 Gestion des Utilisateurs</h2>
-            <p class="text-muted">Liste des utilisateurs inscrits + suppression.</p>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button id="sidebar-toggle" style="background:none;border:none;cursor:pointer;color:var(--admin-muted);font-size:1.2rem;">☰</button>
+                <span class="admin-topbar-title">👥 Gestion des Utilisateurs</span>
+            </div>
+            <div class="admin-topbar-right">
+                <div class="admin-avatar">A</div>
+            </div>
         </div>
 
-        <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
+        <div class="admin-content">
 
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <div class="admin-page-header">
+                <div>
+                    <h1>Utilisateurs</h1>
+                    <p class="subtitle">Gérez les comptes utilisateurs de la plateforme.</p>
+                </div>
+                <div class="admin-page-actions">
+                    <span style="color:var(--admin-muted); font-size:0.88rem;">
+                        <span th:text="${#lists.size(users)}">0</span> compte(s) enregistré(s)
+                    </span>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div th:if="${param.deleted}" class="admin-alert admin-alert-success" data-auto-dismiss="5000">
+                ✅ Utilisateur supprimé avec succès !
+            </div>
+            <div th:if="${param.error}" class="admin-alert admin-alert-danger">
+                <span th:if="${param.error[0] != null and param.error[0].contains('admin')}">
+                    ❌ Impossible de supprimer le compte administrateur.
+                </span>
+                <span th:if="${param.error[0] != null and param.error[0].contains('reservations')}">
+                    ❌ Suppression impossible : cet utilisateur a des réservations associées.
+                </span>
+                <span th:if="${param.error[0] != null and param.error[0].contains('server')}">
+                    ❌ Erreur serveur. Veuillez réessayer.
+                </span>
+            </div>
+
+            <!-- Empty -->
+            <div th:if="${#lists.isEmpty(users)}" class="admin-empty-state">
+                <div style="font-size:2.5rem; margin-bottom:12px;">👥</div>
+                <div style="font-weight:700; color:var(--admin-text);">Aucun utilisateur trouvé</div>
+            </div>
+
+            <!-- Table -->
+            <div th:if="${!#lists.isEmpty(users)}" class="admin-table-wrap">
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                        <tr>
+                            <th>Utilisateur</th>
+                            <th>Email</th>
+                            <th>Téléphone</th>
+                            <th>Statut</th>
+                            <th>Rôles</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="u : ${users}">
+                            <td>
+                                <div style="display:flex; align-items:center; gap:12px;">
+                                    <div class="admin-avatar"
+                                         th:text="${#strings.substring(u.username,0,1).toUpperCase()}"
+                                         th:style="'background: linear-gradient(135deg, hsl(' + (${u.id} * 47) + ', 65%, 55%), hsl(' + (${u.id} * 83) + ', 70%, 45%));'">U</div>
+                                    <div>
+                                        <div style="font-weight:700; color:var(--admin-text);" th:text="${u.username}">username</div>
+                                        <div th:if="${u.firstName != null or u.lastName != null}"
+                                             style="font-size:0.75rem; color:var(--admin-muted);"
+                                             th:text="${(u.firstName != null ? u.firstName : '') + ' ' + (u.lastName != null ? u.lastName : '')}">Nom Prénom</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td style="color:var(--admin-muted);" th:text="${u.email}">email</td>
+
+                            <td style="color:var(--admin-muted); font-size:0.85rem;"
+                                th:text="${u.phone != null ? u.phone : '-'}">-</td>
+
+                            <td>
+                                <span th:if="${u.enabled}" class="badge-admin-green"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">✅ Actif</span>
+                                <span th:if="${!u.enabled}" class="badge-admin-red"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">❌ Inactif</span>
+                            </td>
+
+                            <td>
+                                <span th:each="r : ${u.roles}"
+                                      class="badge-admin-primary"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.72rem; font-weight:700; margin-right:4px;"
+                                      th:text="${r.name}">ROLE</span>
+                            </td>
+
+                            <td>
+                                <span th:if="${u.username == 'admin'}" class="badge-admin-gold"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">
+                                    🔒 Protégé
+                                </span>
+
+                                <a th:if="${u.username != 'admin'}"
+                                   class="btn-admin-danger"
+                                   th:href="@{'/admin/users/delete/' + ${u.id}}"
+                                   data-confirm="⚠️ Supprimer définitivement cet utilisateur ?"
+                                   th:id="'delete-user-' + ${u.id}">
+                                    🗑️ Supprimer
+                                </a>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-    </div>
-
-    <!-- ✅ Message -->
-    <div th:if="${param.deleted}" class="alert alert-success">
-        ✅ Utilisateur supprimé avec succès !
-    </div>
-    
-  <div th:if="${param.error}" class="alert alert-danger">
-
-    <span th:if="${param.error.contains('admin')}">
-        ❌ Impossible de supprimer le compte admin.
-    </span>
-
-    <span th:if="${param.error.contains('reservations')}">
-        ❌ Suppression impossible : cet utilisateur possède des réservations.
-    </span>
-
-    <span th:if="${param.error.contains('server')}">
-        ❌ Erreur serveur. Réessaie.
-    </span>
-
+    </main>
 </div>
 
-
-    
-    
-
-    <div th:if="${#lists.isEmpty(users)}" class="alert alert-warning">
-        ⚠️ Aucun utilisateur trouvé.
-    </div>
-
-    <div th:if="${!#lists.isEmpty(users)}" class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Username</th>
-                <th>Email</th>
-                <th>Status</th>
-                <th>Rôles</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="u : ${users}">
-                <td th:text="${u.id}"></td>
-                <td th:text="${u.username}"></td>
-                <td th:text="${u.email}"></td>
-
-                <td>
-                    <span th:if="${u.enabled}" class="badge badge-green">✅ Active</span>
-                    <span th:if="${!u.enabled}" class="badge badge-red">❌ Disabled</span>
-                </td>
-
-                <td>
-                    <span th:each="r : ${u.roles}"
-                          class="badge badge-primary"
-                          th:text="${r.name}">
-                    </span>
-                </td>
-
-                <td>
-                    <span th:if="${u.username == 'admin'}" class="badge badge-blue">
-                        🔒 Admin
-                    </span>
-
-                    <a th:if="${u.username != 'admin'}"
-                       class="btn btn-danger"
-                       th:href="@{'/admin/users/delete/' + ${u.id}}"
-                       onclick="return confirm('⚠️ Supprimer cet utilisateur ?');">
-                        🗑 Supprimer
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-
-        </table>
-    </div>
-
-    <p class="text-muted" style="margin-top:15px;">
-        TravelRent © 2026 — Admin Panel
-    </p>
-
-</div>
-
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

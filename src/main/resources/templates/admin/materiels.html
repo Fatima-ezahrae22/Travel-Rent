@@ -1,125 +1,165 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Admin - Matériels | TravelRent</title>
+    <title>Gestion Matériels — TravelRent Admin</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 
-<body class="admin-theme">
+<body>
+<div class="admin-wrapper">
 
-<div class="container">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('materiels')}"></div>
 
-    <div class="page-header">
-        <div>
-            <h2>📦 Gestion des Matériels</h2>
-            <p class="text-muted">Ajouter, modifier, supprimer et rechercher des matériels.</p>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button id="sidebar-toggle" style="background:none;border:none;cursor:pointer;color:var(--admin-muted);font-size:1.2rem;">☰</button>
+                <span class="admin-topbar-title">📦 Gestion des Matériels</span>
+            </div>
+            <div class="admin-topbar-right">
+                <div class="admin-avatar">A</div>
+            </div>
         </div>
-        
 
-        <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
-            <a class="btn btn-primary" th:href="@{/admin/materiels/new}">+ Ajouter Matériel</a>
+        <div class="admin-content">
 
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <div class="admin-page-header">
+                <div>
+                    <h1>Matériels</h1>
+                    <p class="subtitle">Gérez le catalogue de matériels disponibles à la location.</p>
+                </div>
+                <div class="admin-page-actions">
+                    <a th:href="@{/admin/materiels/new}" class="btn-admin-primary" id="addMaterielBtn">
+                        ➕ Ajouter un matériel
+                    </a>
+                </div>
+            </div>
+
+            <!-- Alerts -->
+            <div th:if="${param.deleted}" class="admin-alert admin-alert-success" data-auto-dismiss="5000">
+                ✅ Matériel supprimé avec succès !
+            </div>
+            <div th:if="${param.error}" class="admin-alert admin-alert-danger">
+                <span th:if="${param.error[0] != null and param.error[0].contains('reservations')}">
+                    ❌ Suppression impossible : ce matériel a des réservations actives.
+                </span>
+                <span th:if="${param.error[0] != null and param.error[0].contains('server')}">
+                    ❌ Erreur serveur. Veuillez réessayer.
+                </span>
+                <span th:if="${param.error[0] == null or (!param.error[0].contains('reservations') and !param.error[0].contains('server'))}">
+                    ❌ Une erreur s'est produite.
+                </span>
+            </div>
+
+            <!-- Table card -->
+            <div class="admin-table-wrap">
+                <!-- Filters -->
+                <form class="admin-filters" th:action="@{/admin/materiels}" method="get" style="display:flex; gap:10px; flex-wrap:wrap; align-items:center;">
+                    <span style="color:var(--admin-muted); font-size:0.9rem;">🔍</span>
+                    <input class="admin-search-input"
+                           type="text"
+                           name="keyword"
+                           placeholder="Rechercher par nom..."
+                           th:value="${keyword}"
+                           id="materielSearch"
+                           style="flex:1; min-width:200px;">
+
+                    <select name="categorie" id="categorieFilter" style="flex:0 0 200px; background:var(--admin-bg); color:var(--admin-text); border:1px solid var(--admin-border); border-radius:var(--radius-sm); padding:8px 12px; font-weight:600; font-size:0.875rem; font-family:var(--font-main); outline:none; cursor:pointer;">
+                        <option value="">📂 Toutes catégories</option>
+                        <option th:each="c : ${categories}"
+                                th:value="${c.name()}"
+                                th:text="${c.name()}"
+                                th:selected="${categorie != null and categorie == c.name()}">
+                        </option>
+                    </select>
+
+                    <button type="submit" class="btn-admin-primary" style="flex-shrink:0;" id="searchMaterielBtn">Rechercher</button>
+                    <a class="btn-admin-secondary" th:href="@{/admin/materiels}" style="flex-shrink:0;" id="resetMaterielBtn">Réinitialiser</a>
+                </form>
+
+
+                <!-- Empty -->
+                <div th:if="${#lists.isEmpty(materiels)}" class="admin-empty-state">
+                    <div style="font-size:2.5rem; margin-bottom:12px;">📦</div>
+                    <div style="font-weight:700; color:var(--admin-text); margin-bottom:6px;">Aucun matériel trouvé</div>
+                    <div style="font-size:0.85rem; margin-bottom:20px;">Ajoutez votre premier matériel.</div>
+                    <a th:href="@{/admin/materiels/new}" class="btn-admin-primary">➕ Ajouter</a>
+                </div>
+
+                <!-- Table -->
+                <div th:if="${!#lists.isEmpty(materiels)}" style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                        <tr>
+                            <th>Image</th>
+                            <th>Nom</th>
+                            <th>Catégorie</th>
+                            <th>État</th>
+                            <th>Stock</th>
+                            <th>Prix/Jour</th>
+                            <th>Actions</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${materiels}">
+                            <td>
+                                <img th:src="${m.imageUrl != null ? m.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=80&auto=format&fit=crop'}"
+                                     style="width:62px; height:44px; object-fit:cover; border-radius:8px; background:var(--admin-bg);"
+                                     th:alt="${m.nom}"
+                                     onerror="this.style.background='#334155'; this.src=''">
+                            </td>
+                            <td>
+                                <div style="font-weight:700; color:var(--admin-text);" th:text="${m.nom}">Nom</div>
+                                <div style="font-size:0.75rem; color:var(--admin-muted);"
+                                     th:text="${m.description != null ? #strings.abbreviate(m.description, 40) : '-'}">Desc</div>
+                            </td>
+                            <td>
+                                <span class="badge-admin-blue" style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;"
+                                      th:text="${m.categorie}">Cat</span>
+                            </td>
+                            <td>
+                                <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge-admin-green"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">✅ Disponible</span>
+                                <span th:if="${m.etat.name() == 'LOUE'}" class="badge-admin-red"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">🔴 Loué</span>
+                                <span th:if="${m.etat.name() == 'MAINTENANCE'}" class="badge-admin-gold"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">🔧 Maintenance</span>
+                            </td>
+                            <td>
+                                <span class="badge-admin-primary" style="padding:4px 10px; border-radius:999px; font-size:0.82rem; font-weight:700;"
+                                      th:text="${m.stock}">0</span>
+                            </td>
+                            <td style="color:var(--primary); font-weight:700;" th:text="${m.prixParJour} + ' DH'">0 DH</td>
+                            <td>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                    <a class="btn-admin-secondary"
+                                       th:href="@{'/admin/materiels/edit/' + ${m.id}}"
+                                       th:id="'edit-materiel-' + ${m.id}">
+                                        ✏️ Modifier
+                                    </a>
+                                    <a class="btn-admin-danger"
+                                       th:href="@{'/admin/materiels/delete/' + ${m.id}}"
+                                       data-confirm="⚠️ Supprimer ce matériel définitivement ?"
+                                       th:id="'delete-materiel-' + ${m.id}">
+                                        🗑️ Supprimer
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-    </div>
-    <div th:if="${param.deleted}" class="alert alert-success">
-     Matériel supprimé avec succès !
+    </main>
 </div>
 
-<div th:if="${param.error}" class="alert alert-danger">
-
-    <span th:if="${param.error.contains('reservations')}">
-        ❌ Suppression impossible : ce matériel possède des réservations.
-    </span>
-
-    <span th:if="${param.error.contains('server')}">
-        ❌ Erreur serveur. Réessaie.
-    </span>
-
-</div>
-    
-
-    <!-- ✅ Search -->
-    <form class="search-bar" th:action="@{/admin/materiels}" method="get">
-        <input class="input"
-               type="text"
-               name="keyword"
-               placeholder="🔎 Rechercher par nom ou catégorie..."
-               th:value="${keyword}">
-        <button type="submit" class="btn btn-primary">Rechercher</button>
-        <a class="btn btn-secondary" th:href="@{/admin/materiels}">Réinitialiser</a>
-    </form>
-
-    <div th:if="${#lists.isEmpty(materiels)}" class="alert alert-warning">
-        ⚠️ Aucun matériel trouvé.
-    </div>
-
-    <div th:if="${!#lists.isEmpty(materiels)}" class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>Nom</th>
-                <th>Image</th>
-                <th>Catégorie</th>
-                <th>État</th>
-                <th>Stock</th>
-                <th>Prix/Jour</th>
-                <th>Actions</th>
-                
-                
-            </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="m : ${materiels}">
-                <td th:text="${m.id}"></td>
-                <td th:text="${m.nom}"></td>
-                <td>
-    <img th:src="${m.imageUrl != null ? m.imageUrl : '/images/default.png'}"
-         style="width:70px;height:45px;object-fit:cover;border-radius:8px;">
-</td>
-                
-
-                <td>
-                    <span class="badge badge-blue" th:text="${m.categorie}"></span>
-                </td>
-                
-
-                <td>
-                    <span th:if="${m.etat.name() == 'DISPONIBLE'}" class="badge badge-green">DISPONIBLE</span>
-                    <span th:if="${m.etat.name() != 'DISPONIBLE'}" class="badge badge-red" th:text="${m.etat}"></span>
-                </td>
-
-                <td>
-                    <span class="badge badge-primary" th:text="${m.stock}"></span>
-                </td>
-
-                <td th:text="${m.prixParJour} + ' DH'"></td>
-
-                <td>
-                    <a class="btn btn-secondary"
-                       th:href="@{'/admin/materiels/edit/' + ${m.id}}">
-                        ✏ Modifier
-                    </a>
-
-                    <a class="btn btn-danger"
-                       th:href="@{'/admin/materiels/delete/' + ${m.id}}"
-                       onclick="return confirm('⚠️ Supprimer ce matériel ?');">
-                        🗑 Supprimer
-                    </a>
-                </td>
-            </tr>
-            </tbody>
-        </table>
-    </div>
-
-</div>
-
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

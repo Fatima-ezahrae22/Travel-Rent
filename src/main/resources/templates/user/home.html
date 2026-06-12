@@ -1,48 +1,124 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security" lang="fr">
 <head>
-    <title>TravelRent - Home</title>
+    <title>Accueil — TravelRent</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="TravelRent — Louez du matériel de voyage, camping, randonnée et loisirs. Réservez facilement.">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 </head>
 
 <body>
 
+<!-- HERO SECTION -->
 <div class="hero">
 
-    <!-- ✅ Top Menu -->
-    <div class="top-menu">
-        <a th:href="@{/user/home}" class="logo">🌍 TravelRent</a>
-
-        <div class="menu-links">
-            <a th:href="@{/user/materiels}">Matériels</a>
-            <a th:href="@{/user/reservations/my}">Mes Réservations</a>
-
-            <!-- Logout -->
+    <!-- Navbar -->
+    <nav class="hero-navbar">
+        <div class="hero-logo">
+            <div class="hero-logo-icon">🌍</div>
+            <span>TravelRent</span>
+        </div>
+        <div class="hero-nav-links">
+            <a th:href="@{/user/materiels}" class="hero-nav-link">Matériels</a>
+            <a th:href="@{/user/reservations/my}" class="hero-nav-link">Mes réservations</a>
+            <a th:href="@{/user/profile}" class="hero-nav-link">Mon profil</a>
+        </div>
+        <div style="display:flex; gap:10px; align-items:center;">
+            <span style="color:rgba(255,255,255,0.7); font-size:0.88rem;">
+                Bonjour, <b style="color:white;" th:text="${username}">User</b> 👋
+            </span>
             <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-logout">🚪 Logout</button>
+                <button type="submit" class="btn btn-ghost btn-sm">Déconnexion</button>
             </form>
         </div>
-    </div>
+    </nav>
 
-    <!-- ✅ Hero content -->
-    <div class="hero-content">
-        <h1>Voyagez plus léger ✈️</h1>
+    <!-- Hero Body -->
+    <div class="hero-body">
+        <div class="hero-content">
+            <div class="hero-eyebrow">
+                ✨ Location de matériel de voyage
+            </div>
 
-        <p>
-            TravelRent vous permet de louer du matériel de voyage & loisirs :
-            camping, randonnée, accessoires et équipements de vacances.
-            Réservez facilement et profitez de vos aventures !
-        </p>
+            <h1 class="hero-title">
+                Voyagez léger,<br>
+                <span class="highlight">vivez l'aventure</span>
+            </h1>
 
-        <div class="hero-buttons">
-            <a th:href="@{/user/materiels}" class="btn btn-primary">Voir les matériels</a>
-            <a th:href="@{/user/reservations/my}" class="btn btn-secondary">Mes réservations</a>
+            <p class="hero-desc">
+                TravelRent vous offre accès à des centaines d'équipements de qualité —
+                camping, randonnée, plage et accessoires — disponibles à la location
+                pour toutes vos aventures.
+            </p>
+
+            <div class="hero-buttons">
+                <a th:href="@{/user/materiels}" class="btn btn-primary btn-lg">
+                    🛍️ Explorer les matériels
+                </a>
+                <a th:href="@{/user/reservations/my}" class="btn btn-ghost btn-lg">
+                    📅 Mes réservations
+                </a>
+            </div>
+
+            <div class="hero-stats">
+                <div class="hero-stat">
+                    <div class="hero-stat-value">500+</div>
+                    <div class="hero-stat-label">Équipements</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">2k+</div>
+                    <div class="hero-stat-label">Locations réalisées</div>
+                </div>
+                <div class="hero-stat">
+                    <div class="hero-stat-value">98%</div>
+                    <div class="hero-stat-label">Clients satisfaits</div>
+                </div>
+            </div>
         </div>
     </div>
 
+    <!-- Feature Strip -->
+    <div class="hero-features">
+        <div class="hero-feature-item">
+            <div class="hero-feature-icon">🏕️</div>
+            <div>
+                <div class="hero-feature-title">Camping & Randonnée</div>
+                <div class="hero-feature-desc">Tentes, sacs de couchage, matériel de trek</div>
+            </div>
+        </div>
+        <div class="hero-feature-item">
+            <div class="hero-feature-icon">🏖️</div>
+            <div>
+                <div class="hero-feature-title">Plage & Loisirs</div>
+                <div class="hero-feature-desc">Équipements aquatiques et de détente</div>
+            </div>
+        </div>
+        <div class="hero-feature-item">
+            <div class="hero-feature-icon">✈️</div>
+            <div>
+                <div class="hero-feature-title">Voyage & Accessoires</div>
+                <div class="hero-feature-desc">Bagages, GPS, équipements de route</div>
+            </div>
+        </div>
+        <div class="hero-feature-item">
+            <div class="hero-feature-icon">🔒</div>
+            <div>
+                <div class="hero-feature-title">Réservation sécurisée</div>
+                <div class="hero-feature-desc">Disponibilité en temps réel garantie</div>
+            </div>
+        </div>
 </div>
 
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+
+<!-- Toast container -->
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

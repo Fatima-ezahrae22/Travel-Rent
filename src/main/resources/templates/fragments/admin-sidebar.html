@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- =====================================================
+     FRAGMENT: Admin Sidebar
+     Usage: <div th:replace="~{fragments/admin-sidebar :: sidebar(activeLink='dashboard')}">
+     ===================================================== -->
+
+<aside th:fragment="sidebar(activeLink)" class="admin-sidebar" id="admin-sidebar">
+
+    <!-- Brand -->
+    <div class="sidebar-brand">
+        <div class="sidebar-brand-icon">🌍</div>
+        <div>
+            <div class="sidebar-brand-text">TravelRent</div>
+            <div class="sidebar-brand-sub">Admin Panel</div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="sidebar-nav">
+        <div class="sidebar-section-label">Principal</div>
+
+        <a th:href="@{/admin/dashboard}"
+           class="sidebar-link"
+           th:classappend="${activeLink == 'dashboard'} ? ' active' : ''">
+            <span class="link-icon">📊</span>
+            <span>Dashboard</span>
+        </a>
+
+        <div class="sidebar-section-label">Gestion</div>
+
+        <a th:href="@{/admin/materiels}"
+           class="sidebar-link"
+           th:classappend="${activeLink == 'materiels'} ? ' active' : ''">
+            <span class="link-icon">📦</span>
+            <span>Matériels</span>
+        </a>
+
+        <a th:href="@{/admin/reservations}"
+           class="sidebar-link"
+           th:classappend="${activeLink == 'reservations'} ? ' active' : ''">
+            <span class="link-icon">📅</span>
+            <span>Réservations</span>
+        </a>
+
+        <a th:href="@{/admin/users}"
+           class="sidebar-link"
+           th:classappend="${activeLink == 'users'} ? ' active' : ''">
+            <span class="link-icon">👥</span>
+            <span>Utilisateurs</span>
+        </a>
+    </nav>
+
+    <!-- Footer logout -->
+    <div class="sidebar-footer">
+        <form th:action="@{/logout}" method="post">
+            <button type="submit" class="sidebar-logout">
+                <span>🚪</span>
+                <span>Déconnexion</span>
+            </button>
+        </form>
+    </div>
+
+</aside>
+
+</html>

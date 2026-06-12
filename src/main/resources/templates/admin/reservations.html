@@ -1,118 +1,196 @@
 <!DOCTYPE html>
-<html xmlns:th="http://www.thymeleaf.org">
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
 <head>
-    <title>Admin - Réservations | TravelRent</title>
+    <title>Réservations — TravelRent Admin</title>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
 </head>
 
-<body class="admin-theme">
+<body>
+<div class="admin-wrapper">
 
-<div class="container">
+    <div th:replace="~{fragments/admin-sidebar :: sidebar('reservations')}"></div>
 
-    <div class="page-header">
-        <div>
-            <h2>📅 Liste des Réservations</h2>
-            <p class="text-muted">Suivre les réservations, retours, pénalités et paiement.</p>
+    <main class="admin-main">
+        <div class="admin-topbar">
+            <div style="display:flex; align-items:center; gap:12px;">
+                <button id="sidebar-toggle" style="background:none;border:none;cursor:pointer;color:var(--admin-muted);font-size:1.2rem;">☰</button>
+                <span class="admin-topbar-title">📅 Gestion des Réservations</span>
+            </div>
+            <div class="admin-topbar-right">
+                <div class="admin-avatar">A</div>
+            </div>
         </div>
 
-        <div class="page-actions">
-            <a class="btn btn-secondary" th:href="@{/admin/dashboard}">⬅ Dashboard</a>
+        <div class="admin-content">
 
-            <form th:action="@{/logout}" method="post" style="display:inline;">
-                <button type="submit" class="btn btn-danger">🚪 Logout</button>
-            </form>
+            <div class="admin-page-header">
+                <div>
+                    <h1>Réservations</h1>
+                    <p class="subtitle">Suivez et gérez tous les retours de matériels.</p>
+                </div>
+            </div>
+
+            <!-- Status Filters Group -->
+            <div class="admin-filters" style="margin-bottom:24px; display:flex; gap:10px; flex-wrap:wrap; background:rgba(255,255,255,0.02); padding:12px; border-radius:var(--radius); border:1px solid var(--admin-border); align-items:center;">
+                <span style="color:var(--admin-muted); font-size:0.85rem; font-weight:600; margin-right:8px;">🏷️ Statut :</span>
+                <a th:href="@{/admin/reservations}" class="btn-admin-tab" th:classappend="${selectedStatut == null or selectedStatut == ''} ? 'active' : ''">
+                    Tout
+                </a>
+                <a th:href="@{/admin/reservations(statut='EN_COURS')}" class="btn-admin-tab" th:classappend="${selectedStatut == 'EN_COURS'} ? 'active' : ''">
+                    🔄 En cours (<span th:text="${nbEnCours}">0</span>)
+                </a>
+                <a th:href="@{/admin/reservations(statut='TERMINEE')}" class="btn-admin-tab" th:classappend="${selectedStatut == 'TERMINEE'} ? 'active' : ''">
+                    ✅ Terminées (<span th:text="${nbTerminees}">0</span>)
+                </a>
+                <a th:href="@{/admin/reservations(statut='EN_RETARD')}" class="btn-admin-tab" th:classappend="${selectedStatut == 'EN_RETARD'} ? 'active' : ''">
+                    ⚠️ En retard (<span th:text="${nbEnRetard}">0</span>)
+                </a>
+                <a th:href="@{/admin/reservations(statut='ANNULEE')}" class="btn-admin-tab" th:classappend="${selectedStatut == 'ANNULEE'} ? 'active' : ''">
+                    ❌ Annulées (<span th:text="${nbAnnulees}">0</span>)
+                </a>
+            </div>
+
+
+            <!-- Success alert -->
+            <div th:if="${param.retourSuccess}" class="admin-alert admin-alert-success" data-auto-dismiss="5000">
+                ✅ Retour enregistré avec succès !
+            </div>
+
+            <!-- Stats bar -->
+            <div style="display:flex; gap:16px; flex-wrap:wrap; margin-bottom:20px;">
+                <div class="kpi-card" style="flex:1; min-width:140px; padding:16px;">
+                    <div class="kpi-icon blue" style="width:38px;height:38px;font-size:1rem;">📅</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Sélectionné</div>
+                        <div class="kpi-value" style="font-size:1.4rem;" th:text="${#lists.size(reservations)}">0</div>
+                    </div>
+                </div>
+                <div class="kpi-card" style="flex:1; min-width:140px; padding:16px;">
+                    <div class="kpi-icon gold" style="width:38px;height:38px;font-size:1rem;">🔄</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">En cours</div>
+                        <div class="kpi-value" style="font-size:1.4rem;" th:text="${nbEnCours}">0</div>
+                    </div>
+                </div>
+                <div class="kpi-card" style="flex:1; min-width:140px; padding:16px;">
+                    <div class="kpi-icon green" style="width:38px;height:38px;font-size:1rem;">✅</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">Terminées</div>
+                        <div class="kpi-value" style="font-size:1.4rem;" th:text="${nbTerminees}">0</div>
+                    </div>
+                </div>
+                <div class="kpi-card" style="flex:1; min-width:140px; padding:16px;">
+                    <div class="kpi-icon red" style="width:38px;height:38px;font-size:1rem;">⚠️</div>
+                    <div class="kpi-info">
+                        <div class="kpi-label">En retard</div>
+                        <div class="kpi-value" style="font-size:1.4rem;" th:text="${nbEnRetard}">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Empty -->
+            <div th:if="${#lists.isEmpty(reservations)}" class="admin-empty-state">
+                <div style="font-size:2.5rem; margin-bottom:12px;">📭</div>
+                <div style="font-weight:700; color:var(--admin-text);">Aucune réservation trouvée pour ce statut</div>
+            </div>
+
+
+            <!-- Table -->
+            <div th:if="${!#lists.isEmpty(reservations)}" class="admin-table-wrap">
+                <div style="overflow-x:auto;">
+                    <table class="admin-table">
+                        <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Client</th>
+                            <th>Matériel</th>
+                            <th>Qté</th>
+                            <th>Période</th>
+                            <th>Retour</th>
+                            <th>Statut</th>
+                            <th>Prix total</th>
+                            <th>Pénalité</th>
+                            <th>À payer</th>
+                            <th>Action</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="r : ${reservations}">
+                            <td style="color:var(--admin-muted); font-size:0.82rem;" th:text="'#' + ${r.id}">-</td>
+
+                            <td>
+                                <div style="display:flex; align-items:center; gap:10px;">
+                                    <div class="admin-avatar" style="width:30px;height:30px;font-size:0.75rem;"
+                                         th:text="${#strings.substring(r.user.username,0,1).toUpperCase()}">U</div>
+                                    <div>
+                                        <div style="font-weight:600; color:var(--admin-text);" th:text="${r.user.username}">user</div>
+                                        <div style="font-size:0.73rem; color:var(--admin-muted);" th:text="${r.user.email}">email</div>
+                                    </div>
+                                </div>
+                            </td>
+
+                            <td style="font-weight:600; color:var(--admin-text);" th:text="${r.materiel.nom}">Nom</td>
+
+                            <td>
+                                <span class="badge-admin-primary" style="padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:700;"
+                                      th:text="${r.quantite}">0</span>
+                            </td>
+
+                            <td style="font-size:0.82rem; color:var(--admin-muted);">
+                                <div th:text="${r.dateDebut}">-</div>
+                                <div>→ <span th:text="${r.dateFin}">-</span></div>
+                            </td>
+
+                            <td style="font-size:0.82rem; color:var(--admin-muted);" th:text="${r.dateRetour != null ? r.dateRetour : '-'}">-</td>
+
+                            <td>
+                                <span th:if="${r.statut.name() == 'EN_COURS'}"  class="badge-admin-blue"  style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">🔄 En cours</span>
+                                <span th:if="${r.statut.name() == 'EN_RETARD'}" class="badge-admin-red"   style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">⚠️ En retard</span>
+                                <span th:if="${r.statut.name() == 'TERMINEE'}"  class="badge-admin-green" style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">✅ Terminée</span>
+                            </td>
+
+                            <td style="font-weight:700; color:var(--primary);" th:text="${r.prixTotal} + ' DH'">0 DH</td>
+
+                            <td>
+                                <span th:if="${r.penalite != null}" class="badge-admin-red"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;"
+                                      th:text="${r.penalite.montant} + ' DH'">0</span>
+                                <span th:if="${r.penalite == null}" class="badge-admin-green"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">0 DH</span>
+                            </td>
+
+                            <td style="font-weight:800; color:var(--admin-text);"
+                                th:text="${r.prixTotal + (r.penalite != null ? r.penalite.montant : 0)} + ' DH'">0 DH</td>
+
+                            <td>
+                                <span th:if="${r.dateRetour != null}" class="badge-admin-green"
+                                      style="padding:4px 10px; border-radius:999px; font-size:0.75rem; font-weight:700;">✅ Retourné</span>
+
+                                <form th:if="${r.dateRetour == null}"
+                                      th:action="@{'/admin/reservations/return/' + ${r.id}}"
+                                      method="post">
+                                    <button type="submit" class="btn-admin-success"
+                                            data-confirm="Confirmer le retour de ce matériel ?"
+                                            th:id="'return-btn-' + ${r.id}">
+                                        📌 Retour
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
         </div>
-    </div>
-
-    <!-- ✅ Message -->
-    <div th:if="${param.retourSuccess}" class="alert alert-success">
-        ✅ Retour enregistré avec succès !
-    </div>
-
-    <div th:if="${#lists.isEmpty(reservations)}" class="alert alert-warning">
-        ⚠️ Aucune réservation trouvée.
-    </div>
-
-    <div th:if="${!#lists.isEmpty(reservations)}" class="table-wrap">
-        <table>
-            <thead>
-            <tr>
-                <th>ID</th>
-                <th>User</th>
-                <th>Matériel</th>
-                <th>Quantité</th>
-                <th>Date Début</th>
-                <th>Date Fin</th>
-                <th>Date Retour</th>
-                <th>Statut</th>
-                <th>Prix Total</th>
-                <th>Pénalité</th>
-                <th>Total à payer</th>
-                <th>Action</th>
-            </tr>
-            </thead>
-
-            <tbody>
-            <tr th:each="r : ${reservations}">
-                <td th:text="${r.id}"></td>
-                <td th:text="${r.user.username}"></td>
-                <td th:text="${r.materiel.nom}"></td>
-                <td>
-                    <span class="badge badge-primary" th:text="${r.quantite}"></span>
-                </td>
-                <td th:text="${r.dateDebut}"></td>
-                <td th:text="${r.dateFin}"></td>
-                <td th:text="${r.dateRetour != null ? r.dateRetour : '-'}"></td>
-
-                <!-- ✅ Statut -->
-                <td>
-                    <span th:if="${r.statut.name() == 'EN_COURS'}" class="badge badge-blue">EN_COURS</span>
-                    <span th:if="${r.statut.name() == 'EN_RETARD'}" class="badge badge-red">EN_RETARD</span>
-                    <span th:if="${r.statut.name() == 'TERMINEE'}" class="badge badge-green">TERMINEE</span>
-                </td>
-
-                <!-- ✅ Prix total -->
-                <td>
-                    <b th:text="${r.prixTotal} + ' DH'"></b>
-                </td>
-
-                <!-- ✅ Pénalité -->
-                <td>
-                    <span th:if="${r.penalite != null}"
-                          class="badge badge-red"
-                          th:text="${r.penalite.montant} + ' DH'"></span>
-
-                    <span th:if="${r.penalite == null}" class="badge badge-green">0 DH</span>
-                </td>
-
-                <!-- ✅ Total à payer -->
-                <td>
-                    <b th:text="${r.prixTotal + (r.penalite != null ? r.penalite.montant : 0)} + ' DH'"></b>
-                </td>
-
-                <!-- ✅ Action Retour -->
-                <td>
-                    <span th:if="${r.dateRetour != null}" class="badge badge-green">✅ Retourné</span>
-
-                    <form th:if="${r.dateRetour == null}"
-                          th:action="@{'/admin/reservations/return/' + ${r.id}}"
-                          method="post"
-                          style="display:inline;"
-                          onsubmit="return confirm('Confirmer le retour du matériel ?');">
-                        <button type="submit" class="btn btn-success">
-                            📌 Retour aujourd’hui
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            </tbody>
-
-        </table>
-    </div>
-
+    </main>
 </div>
 
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
 </body>
 </html>

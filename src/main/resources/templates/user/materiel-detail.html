@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title th:text="${materiel.nom} + ' — TravelRent'">Détail Matériel — TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+
+<body>
+
+<!-- Navbar -->
+<div th:replace="~{fragments/user-navbar :: navbar('materiels')}"></div>
+
+<div class="user-content">
+<div class="container">
+
+    <!-- Back button -->
+    <div style="margin-bottom: 20px;">
+        <a th:href="@{/user/materiels}" class="btn btn-secondary" style="display:inline-flex; align-items:center; gap:8px;">
+            ⬅️ Retour aux matériels
+        </a>
+    </div>
+
+    <!-- Flash messages -->
+    <div th:if="${param.reviewSuccess}" class="alert alert-success" data-auto-dismiss="5000">
+        ✅ Votre avis a été enregistré avec succès !
+    </div>
+    <div th:if="${param.error}" class="alert alert-danger">
+        ❌ <span th:text="${param.error}">Une erreur est survenue.</span>
+    </div>
+
+    <!-- Main Detail Layout -->
+    <div class="materiel-detail-layout">
+
+        <!-- LEFT Column: Gallery & Info -->
+        <div>
+            <div class="detail-gallery-card">
+                <div class="detail-img-container">
+                    <img th:src="${materiel.imageUrl != null ? materiel.imageUrl : 'https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&auto=format&fit=crop'}"
+                         th:alt="${materiel.nom}"
+                         onerror="this.src='https://images.unsplash.com/photo-1504280390367-361c6d9f38f4?w=800&auto=format&fit=crop'">
+                </div>
+                
+                <div class="detail-info-body">
+                    <div class="detail-meta-badges">
+                        <span class="badge badge-teal" th:text="${materiel.categorie}">CATEGORIE</span>
+                        <span class="etat-badge"
+                              th:classappend="${materiel.etat.name() == 'DISPONIBLE'} ? 'etat-disponible' :
+                                              (${materiel.etat.name() == 'LOUE'} ? 'etat-loue' : 'etat-maintenance')"
+                              th:text="${materiel.etat.name() == 'DISPONIBLE'} ? '✅ Disponible' :
+                                       (${materiel.etat.name() == 'LOUE'} ? '🔴 Loué' : '🔧 Maintenance')">
+                        </span>
+                    </div>
+
+                    <h1 class="detail-title" th:text="${materiel.nom}">Nom du matériel</h1>
+                    
+                    <div style="display:flex; align-items:center; gap:8px; margin-bottom:16px;">
+                        <span style="color:#f59e0b; font-size:1.1rem;">★</span>
+                        <span style="font-weight:600; color:var(--text-dark);" th:text="${materiel.rating}">5.0</span>
+                        <span style="color:var(--gray-400);">|</span>
+                        <span style="color:var(--text-muted);" th:text="${reviews.size()} + ' avis client(s)'">0 avis</span>
+                    </div>
+
+                    <div class="detail-spec-grid">
+                        <div class="detail-spec-item">
+                            <span class="detail-spec-label">Prix par jour</span>
+                            <span class="detail-spec-value" style="color:var(--teal-600); font-size:1.2rem;">
+                                <span th:text="${materiel.prixParJour}">0</span> DH
+                            </span>
+                        </div>
+                        <div class="detail-spec-item">
+                            <span class="detail-spec-label">Stock disponible</span>
+                            <span class="detail-spec-value" th:text="${materiel.stock}">0</span>
+                        </div>
+                        <div class="detail-spec-item">
+                            <span class="detail-spec-label">Localisation</span>
+                            <span class="detail-spec-value" th:text="${materiel.localisation != null ? materiel.localisation : 'Maroc'}">Maroc</span>
+                        </div>
+                        <div class="detail-spec-item">
+                            <span class="detail-spec-label">Locations réalisées</span>
+                            <span class="detail-spec-value" th:text="${materiel.nbReservations}">0</span>
+                        </div>
+                    </div>
+
+                    <div class="detail-desc-section">
+                        <h4>Description</h4>
+                        <p class="detail-desc-text" th:text="${materiel.description != null ? materiel.description : 'Aucune description disponible pour cet équipement de voyage.'}">
+                            Description complète du matériel.
+                        </p>
+                    </div>
+
+                    <div style="margin-top: 24px;">
+                        <a th:if="${materiel.etat.name() == 'DISPONIBLE' and materiel.stock > 0}"
+                           class="btn btn-success"
+                           style="width:100%; text-align:center; padding:14px 20px; font-size:1.05rem;"
+                           th:href="@{/user/reservations/new/{id}(id=${materiel.id})}">
+                            📅 Réserver maintenant
+                        </a>
+                        <button th:if="${materiel.etat.name() != 'DISPONIBLE' or materiel.stock <= 0}"
+                                class="btn btn-secondary"
+                                style="width:100%; opacity:0.6; cursor:not-allowed; padding:14px 20px;"
+                                disabled>
+                            ❌ Indisponible pour le moment
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT Column: Reviews & Leave Review -->
+        <div>
+            <!-- Form: Add Review -->
+            <div class="add-review-card">
+                <h3 style="margin-top:0; margin-bottom:12px; color:var(--text-dark); font-family:'Outfit',sans-serif;">✍️ Donner votre avis</h3>
+                <p class="text-muted" style="font-size:0.88rem; margin-bottom:16px;">Vous avez testé ce matériel ? Partagez votre expérience avec la communauté.</p>
+                
+                <form th:action="@{/user/reviews/add}" method="post">
+                    <input type="hidden" name="materielId" th:value="${materiel.id}">
+                    
+                    <div class="form-group" style="margin-bottom: 12px;">
+                        <label style="font-weight:600;">Note :</label>
+                        <div class="rating-select">
+                            <input type="radio" id="star5" name="rating" value="5" required><label for="star5" title="Excellent">★</label>
+                            <input type="radio" id="star4" name="rating" value="4"><label for="star4" title="Bon">★</label>
+                            <input type="radio" id="star3" name="rating" value="3"><label for="star3" title="Moyen">★</label>
+                            <input type="radio" id="star2" name="rating" value="2"><label for="star2" title="Passable">★</label>
+                            <input type="radio" id="star1" name="rating" value="1"><label for="star1" title="Médiocre">★</label>
+                        </div>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="commentaire" style="font-weight:600;">Votre commentaire :</label>
+                        <textarea class="input" id="commentaire" name="commentaire" rows="4" 
+                                  placeholder="Écrivez un commentaire constructif sur la qualité, la légèreté ou la praticité..." required></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px;">
+                        ✉️ Envoyer mon avis
+                    </button>
+                </form>
+            </div>
+
+            <!-- List: Reviews -->
+            <div class="reviews-container">
+                <div class="reviews-header">
+                    <h3 style="margin:0; font-family:'Outfit',sans-serif; color:var(--text-dark);">💬 Avis clients</h3>
+                    <span class="badge badge-teal" th:text="${reviews.size()} + ' avis'">0 avis</span>
+                </div>
+
+                <!-- Empty reviews -->
+                <div th:if="${#lists.isEmpty(reviews)}" class="review-empty">
+                    <p style="margin:0; font-weight:500;">Aucun avis pour le moment.</p>
+                    <p style="margin:5px 0 0 0; font-size:0.82rem;">Soyez le premier à laisser une évaluation !</p>
+                </div>
+
+                <!-- Reviews list -->
+                <div th:if="${!#lists.isEmpty(reviews)}" class="review-list">
+                    <div class="review-item" th:each="r : ${reviews}">
+                        <div class="review-item-header">
+                            <div class="review-author">
+                                <div class="review-author-avatar" th:text="${#strings.substring(r.user.username,0,1).toUpperCase()}">U</div>
+                                <div>
+                                    <div class="review-author-name" th:text="${r.user.firstName != null ? (r.user.firstName + ' ' + (r.user.lastName != null ? r.user.lastName : '')) : r.user.username}">User</div>
+                                    <div class="review-date" th:text="${#temporals.format(r.date, 'dd MMMM yyyy', 'fr')}">01 Janvier 2026</div>
+                                </div>
+                            </div>
+                            <div class="review-stars">
+                                <span th:each="i : ${#numbers.sequence(1, 5)}" 
+                                      th:text="${i <= r.rating} ? '★' : '☆'">★</span>
+                            </div>
+                        </div>
+                        <p class="review-comment" th:text="${r.commentaire}">Commentaire de l'utilisateur.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<footer th:replace="~{fragments/footer :: footer}"></footer>
+
+<div id="toast-container"></div>
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

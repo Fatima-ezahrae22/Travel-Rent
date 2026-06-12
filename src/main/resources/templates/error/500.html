@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org" lang="fr">
+<head>
+    <title>Erreur Interne (500) — TravelRent</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+</head>
+<body class="error-page-body" style="background:var(--bg); min-height:100vh; display:flex; flex-direction:column; justify-content:center; align-items:center; text-align:center; padding:20px;">
+    
+    <div style="max-width:550px; background:var(--surface); border:1px solid var(--gray-100); padding:40px 30px; border-radius:var(--radius-lg); box-shadow:var(--shadow-lg);">
+        <div style="font-size:5rem; line-height:1; margin-bottom:20px;">💥</div>
+        <h1 style="font-family:'Outfit',sans-serif; color:var(--text-dark); margin-bottom:10px; font-size:2rem;">Erreur Interne (500)</h1>
+        <p style="color:var(--text-muted); line-height:1.6; margin-bottom:16px;">Oups, une erreur imprévue est survenue sur le serveur. Nos équipes ont été notifiées.</p>
+        
+        <div style="background:var(--gray-50); border:1px solid var(--gray-100); padding:12px; border-radius:var(--radius); margin-bottom:28px; text-align:left; overflow-x:auto;">
+            <code style="font-size:0.8rem; color:#ef4444; word-break:break-all;" th:text="${message != null ? message : 'Détail de l\'erreur indisponible.'}">Détails techniques</code>
+        </div>
+        
+        <div style="display:flex; flex-direction:column; gap:10px;">
+            <a th:href="@{/redirect}" class="btn btn-primary" style="display:block; text-align:center; padding:12px;">
+                🏠 Retour à l'accueil
+            </a>
+        </div>
+    </div>
+    
+    <div style="margin-top:20px; font-size:0.82rem; color:var(--gray-400);">TravelRent — Plateforme de location premium</div>
+</body>
+</html>

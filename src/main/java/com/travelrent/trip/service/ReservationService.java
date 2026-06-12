@@ -189,11 +189,27 @@ public class ReservationService {
         return reservationRepository.findByUser(user);
     }
 
+    public List<Reservation> mesReservations(String username, StatutReservation statut) {
+        User user = userRepository.findByUsername(username)
+                .orElseThrow(() -> new ResourceNotFoundException("User introuvable : " + username));
+        if (statut == null) {
+            return reservationRepository.findByUser(user);
+        }
+        return reservationRepository.findByUserAndStatut(user, statut);
+    }
+
     /**
      * Admin : toutes réservations
      */
     public List<Reservation> toutesReservations() {
         return reservationRepository.findAll();
+    }
+
+    public List<Reservation> toutesReservations(StatutReservation statut) {
+        if (statut == null) {
+            return reservationRepository.findAll();
+        }
+        return reservationRepository.findByStatut(statut);
     }
 
     /**
@@ -219,6 +235,16 @@ public class ReservationService {
             throw new IllegalArgumentException("❌ Impossible d'annuler : réservation terminée !");
         }
 
-        reservationRepository.delete(reservation);
+        reservation.setStatut(StatutReservation.ANNULEE);
+        reservationRepository.save(reservation);
+    }
+
+    public long countByStatut(StatutReservation statut) {
+        return reservationRepository.countByStatut(statut);
+    }
+
+    public double getRevenusTotaux() {
+        return reservationRepository.sumTotalRevenu();
     }
 }
+

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<!-- =====================================================
+     FRAGMENT: User Navbar
+     Usage: <div th:replace="~{fragments/user-navbar :: navbar(activeLink='materiels')}">
+     ===================================================== -->
+
+<nav th:fragment="navbar(activeLink)" class="user-navbar">
+
+    <!-- Brand -->
+    <a th:href="@{/user/home}" class="user-navbar-brand">🌍 TravelRent</a>
+
+    <!-- Nav links -->
+    <div class="user-navbar-links">
+        <a th:href="@{/user/materiels}"
+           class="user-navbar-link"
+           th:classappend="${activeLink == 'materiels'} ? ' active' : ''">
+            📦 Matériels
+        </a>
+        <a th:href="@{/user/reservations/my}"
+           class="user-navbar-link"
+           th:classappend="${activeLink == 'reservations'} ? ' active' : ''">
+            📅 Mes réservations
+        </a>
+        <a th:href="@{/user/profile}"
+           class="user-navbar-link"
+           th:classappend="${activeLink == 'profile'} ? ' active' : ''">
+            👤 Mon profil
+        </a>
+    </div>
+
+    <!-- Right side -->
+    <div class="user-navbar-right">
+        <div class="user-avatar" sec:authentication="name"
+             th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</div>
+        <form th:action="@{/logout}" method="post" style="display:inline;">
+            <button type="submit" class="btn btn-sm btn-danger">Logout</button>
+        </form>
+    </div>
+
+</nav>
+
+</html>

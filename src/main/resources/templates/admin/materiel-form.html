@@ -57,11 +57,12 @@
 
 <!-- ✅ Preview image -->
 <div class="form-group" style="margin-top:10px;">
-    <img th:if="${materiel.imageUrl != null and !#strings.isEmpty(materiel.imageUrl)}"
-         th:src="${materiel.imageUrl}"
-         alt="preview"
-         style="width:220px; height:140px; object-fit:cover; border-radius:12px; border:1px solid #ddd;">
+    <img id="imagePreview"
+         th:src="${materiel.imageUrl != null ? materiel.imageUrl : ''}"
+         alt="Aperçu de l'image"
+         style="width:220px; height:140px; object-fit:cover; border-radius:12px; border:1px solid #ddd; display:none;">
 </div>
+
 
             <label for="stock">Stock :</label>
             <input class="input" id="stock" type="number" min="0" th:field="*{stock}" required />
@@ -86,5 +87,8 @@
 
 </div>
 
+<script th:src="@{/js/toast.js}"></script>
+<script th:src="@{/js/app.js}"></script>
+<script th:src="@{/js/validation.js}"></script>
 </body>
 </html>

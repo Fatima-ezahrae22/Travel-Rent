@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+
+<footer th:fragment="footer" class="footer">
+    <div class="footer-content">
+        <div class="footer-logo">
+            <span class="footer-logo-icon">🌍</span> TravelRent
+        </div>
+        <p class="footer-text">Votre plateforme premium de location de matériel d'aventure et de voyage.</p>
+        <div class="footer-links">
+            <a th:href="@{/user/materiels}">Nos Matériels</a>
+            <a th:href="@{/user/reservations/my}">Mes Réservations</a>
+            <a th:href="@{/user/profile}">Mon Profil</a>
+        </div>
+        <div class="footer-bottom">
+            <p>TravelRent © 2026. Tous droits réservés.</p>
+        </div>
+    </div>
+</footer>
+
+</html>

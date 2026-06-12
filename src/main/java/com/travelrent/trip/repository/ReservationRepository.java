@@ -34,6 +34,15 @@ public interface ReservationRepository extends JpaRepository<Reservation, Long> 
 
     // Liste réservations d'un user
     List<Reservation> findByUser(User user);
+    List<Reservation> findByUserAndStatut(User user, StatutReservation statut);
     boolean existsByUser(User user); 
     boolean existsByMateriel(Materiel materiel);
+
+    long countByStatut(StatutReservation statut);
+
+    List<Reservation> findByStatut(StatutReservation statut);
+
+    @Query("SELECT COALESCE(SUM(r.prixTotal), 0.0) FROM Reservation r WHERE r.statut != com.travelrent.trip.enums.StatutReservation.ANNULEE")
+    double sumTotalRevenu();
 }
+
